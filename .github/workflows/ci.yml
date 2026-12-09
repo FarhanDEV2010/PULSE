@@ -40,8 +40,10 @@ jobs:
           POSTGRES_DB: pulse_test
         ports:
           - 5432:5432
+        # Keep the health command argument-free: GitHub's service-container
+        # option parser otherwise forwards -U as a docker create flag.
         options: >-
-          --health-cmd 'pg_isready -U pulse_test -d pulse_test'
+          --health-cmd pg_isready
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
