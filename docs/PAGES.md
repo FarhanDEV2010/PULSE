@@ -12,7 +12,7 @@ A second real Chrome check from the development host passed **all 5 browser test
 - `npm run build:pages` uses Vite mode `pages`, base `/PULSE/`, no `.env` loading, no exposed `VITE_*` variables, and no sourcemaps.
 - `npm run preview:pages` serves the built demo locally. Open `/PULSE/`, not a fabricated backend endpoint.
 
-React renders the existing shell and a separate static preview surface in Pages mode. Navigation uses component state, not history-based routes; refreshing the project URL returns to Overview. No SPA fallback or custom backend is needed. No model results, connected database status or provider catalogs are invented.
+The browser UI includes distinct evidence-bound methodology guides for each advanced Intelligence destination. They explain the relevant workflow and keep absent data visible, but do not fetch runs, execute analysis, generate findings, or imply that the local analysis APIs have a complete browser client. The normal workspace keeps its API-connected provider, model, benchmark, history and DNA controls.
 
 The demo does not mount workspace API queries or mutation forms. All API methods defensively reject before `fetch`; attempted workspace tokens are discarded, and the access component refuses to show its form. Provider keys and workspace tokens must never be embedded or entered here. No data is saved. The variable Manrope font is bundled locally (SIL Open Font License); no third-party font requests are made.
 

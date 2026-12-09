@@ -16,14 +16,14 @@ export const navigation: NavigationItem[] = [
 ];
 
 export const intelligenceNavigation = [
-  { name: 'Persian Benchmark', icon: Globe2 },
-  { name: 'Response Diff', icon: GitCompareArrows },
-  { name: 'Blind Arena', icon: Swords },
-  { name: 'AI Autopsy', icon: ScanLine },
-  { name: 'Cost Optimizer', icon: Wallet },
-  { name: 'Regression Monitor', icon: History },
-  { name: 'Community', icon: Workflow },
-  { name: 'Settings', icon: Settings2 },
+  { name: 'Persian Benchmark', icon: Globe2, description: 'Design Persian cases, normalization rules, and reference contracts.' },
+  { name: 'Response Diff', icon: GitCompareArrows, description: 'Inspect paired responses through literal, lexical, and JSON differences.' },
+  { name: 'Blind Arena', icon: Swords, description: 'Understand the blind A/B review, vote, and identity-reveal protocol.' },
+  { name: 'AI Autopsy', icon: ScanLine, description: 'Separate stored failure evidence from unverified explanations.' },
+  { name: 'Cost Optimizer', icon: Wallet, description: 'Explore quality, latency, and cost policies with explicit assumptions.' },
+  { name: 'Regression Monitor', icon: History, description: 'Check snapshot compatibility before interpreting a change.' },
+  { name: 'Community', icon: Workflow, description: 'Review privacy and reproducibility before any future publication.' },
+  { name: 'Settings', icon: Settings2, description: 'Workspace access and appearance boundaries.' },
 ];
 
 export const evidencePrinciples = [

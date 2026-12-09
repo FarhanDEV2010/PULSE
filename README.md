@@ -14,8 +14,8 @@ PULSE is an open-source, single-workspace platform for measuring **observable mo
 | Multi-model experiments, repetitions, immutable condition snapshots | API | Launch and history |
 | Request parameters, streaming TTFT, prompt variants, cancellation | API | Not exposed as controls yet |
 | Persisted results, latency, usage, deterministic checks, Model DNA | API | Overview, run summaries, DNA |
-| Matched response comparisons, cost optimizer, regression thresholds, failure autopsy, adaptive suggestions | API | Navigation placeholders, not finished analysis pages |
-| Randomized blind response display, one vote/session, reveal and statistics | API | Placeholder |
+| Matched response comparisons, cost optimizer, regression thresholds, failure autopsy, adaptive suggestions | API | Distinct evidence-bound guides; no connected analysis client |
+| Randomized blind response display, one vote/session, reveal and statistics | API | Distinct protocol guide; no connected arena client |
 | JSON/CSV model exports and basic PDF experiment summary | API; JSON/CSV in CLI | No export controls yet |
 | Shared workspace-token access | API; environment variable in CLI | Memory-only access form |
 

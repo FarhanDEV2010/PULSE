@@ -58,7 +58,12 @@ describe('Workspace surfaces', () => {
     const user = renderApp();
     await screen.findByText('No experiments yet');
     await user.click(screen.getByRole('button', { name: 'Blind Arena' }));
-    expect(screen.getByText('Not in this runnable increment')).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Blind Arena availability' })).toHaveTextContent('UI preview · not connected to analysis APIs');
+    expect(screen.getByRole('button', { name: 'Prefer A', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Prefer B', exact: true })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '03 Reveal', exact: true }));
+    expect(screen.getByRole('heading', { name: 'Reveal only after a recorded vote.' })).toBeInTheDocument();
+    expect(screen.getAllByText('Identity withheld')).toHaveLength(2);
   });
 
   it('removes already-rendered private query data when workspace access changes', async () => {

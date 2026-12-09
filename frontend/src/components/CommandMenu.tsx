@@ -9,7 +9,7 @@ export function CommandMenu({ onNavigate, onClose }: { onNavigate: Navigate; onC
   const input = useRef<HTMLInputElement>(null);
   const entries = [
     ...navigation.map(item => ({ ...item, name: undefined as string | undefined })),
-    ...intelligenceNavigation.map(item => ({ id: 'advanced' as const, label: item.name, name: item.name, icon: item.icon, group: 'Intelligence', description: 'Explore this product surface' })),
+    ...intelligenceNavigation.map(item => ({ id: 'advanced' as const, label: item.name, name: item.name, icon: item.icon, group: 'Intelligence', description: item.description })),
     { id: 'advanced' as const, label: 'Methodology', name: 'Methodology', icon: Search, group: 'About', description: 'How PULSE handles evidence' },
   ].filter(item => `${item.label} ${item.description}`.toLowerCase().includes(query.toLowerCase().trim()));
   const go = (index: number) => {

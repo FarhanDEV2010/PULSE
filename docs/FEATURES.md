@@ -30,7 +30,7 @@ OpenAI, DeepSeek and generic OpenAI-compatible adapters share configurable chat-
 | `GET /arena/sessions/{id}`, `POST /arena/sessions/{id}/vote` | Persisted session and single vote/reveal workflow |
 | `GET /arena/experiments/{id}/statistics` | Session counts, run-pair preferences, self-reported confidence mean |
 
-Persian Benchmark, Response Diff, Blind Arena, AI Autopsy, Cost Optimizer, Regression Monitor, Community and general intelligence/methodology navigation currently display explicit incomplete-surface notices. **Settings is implemented only as a workspace access form.** Adding more data alone does not finish those UI surfaces. Experiments display run summaries, not a full evidence/response editor; use the detail API/CLI for complete outputs and snapshots.
+Persian Benchmark, Response Diff, Blind Arena, AI Autopsy, Cost Optimizer, Regression Monitor and Community now have distinct, interactive evidence-bound methodology guides in both browser targets. These guides do not fetch runs, execute analysis, generate findings, or replace the connected clients still needed for the analysis APIs. **Settings is implemented only as a workspace access form.** Adding more data alone does not finish those analysis UI surfaces. Experiments display run summaries, not a full evidence/response editor; use the detail API/CLI for complete outputs and snapshots.
 
 ## Operational components
 

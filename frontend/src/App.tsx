@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, Check, ChevronRight, Clock3, Database, FlaskConical, Gauge, KeyRound, Layers3, LineChart, ListChecks, Network, Plus, RefreshCw, ShieldCheck, Sparkles, Target, TestTube2, Zap } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, Check, ChevronRight, Clock3, Database, FlaskConical, KeyRound, Layers3, LineChart, ListChecks, Network, Plus, RefreshCw, ShieldCheck, Target, TestTube2, Zap } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from './services/api';
 import { WorkspaceAccess } from './components/WorkspaceAccess';
-import { DemoPage } from './components/DemoPage';
+import { DemoPage, Methodology } from './components/DemoPage';
+import { IntelligenceSurface, intelligenceDescription } from './components/IntelligenceSurface';
 import { ObservatoryHero } from './components/Observatory';
 import { WorkspaceShell } from './components/WorkspaceShell';
 import { Modal } from './components/Modal';
@@ -31,7 +32,7 @@ function App() {
         {view === 'benchmarks' && <BenchmarksPage onNavigate={go} />}
         {view === 'dna' && <DnaPage />}
         {view === 'experiments' && <ExperimentsPage />}
-        {view === 'advanced' && <AdvancedPage name={advancedName} />}
+        {view === 'advanced' && <AdvancedPage name={advancedName} onNavigate={go} />}
       </>}
     </WorkspaceShell>
     {!isDemo && accessOpen && <Modal title="Workspace access" onClose={() => setAccessOpen(false)}><WorkspaceAccess onDone={() => setAccessOpen(false)} /></Modal>}
@@ -82,7 +83,12 @@ function DnaContent({dna,compact=false}:{dna:DNA;compact?:boolean}){const chart=
 function ExperimentsPage(){const q=useQuery({queryKey:['experiments'],queryFn:api.experiments});const [selected,setSelected]=useState<string|null>(null);const detail=useQuery({queryKey:['experiment',selected],queryFn:()=>api.experiment(selected!),enabled:!!selected});return <><PageHeading eyebrow="Evidence log" title="Experiment history" description="Inspect the lifecycle and stored outputs of every benchmark execution." action={<button className="button secondary" onClick={()=>q.refetch()}><RefreshCw size={15}/> Refresh</button>}/>{q.isLoading?<Loading/>:q.error?<QueryError error={q.error as Error}/>:q.data?.length?<Panel><div className="table-wrap"><table><thead><tr><th>Experiment</th><th>Status</th><th>Models</th><th>Cases</th><th>Created</th><th/></tr></thead><tbody>{q.data.map(exp=><tr key={exp.id}><td><button className="link-button" onClick={()=>setSelected(exp.id)}><span className="mono">{exp.id.slice(0,12)}…</span></button></td><td><Status status={exp.status}/></td><td>{exp.model_ids.length}</td><td>{String(exp.execution_parameters.case_count||'—')}</td><td>{date(exp.created_at)}</td><td><button className="icon-button" onClick={()=>setSelected(exp.id)} aria-label="Inspect"><ChevronRight size={16}/></button></td></tr>)}</tbody></table></div></Panel>:<Panel><Empty icon={ListChecks} title="No experiment history" description="Completed, failed, and cancelled runs will appear here after you launch a benchmark."/></Panel>}{selected&&detail.data&&<ExperimentDrawer experiment={detail.data} onClose={()=>setSelected(null)}/>}</>}
 function ExperimentDrawer({experiment,onClose}:{experiment:Experiment;onClose:()=>void}){return <Modal title={`Experiment ${experiment.id.slice(0,12)}…`} onClose={onClose}><div className="experiment-detail"><div className="detail-top"><Status status={experiment.status}/><span>{date(experiment.created_at)}</span></div>{experiment.error&&<div className="form-error">{experiment.error}</div>}{experiment.runs.length?<div className="run-list">{experiment.runs.map(run=><div className="run-row" key={run.id}><div><b>{run.model_name}</b><span>{run.case_name} · repetition {run.repetition}</span></div><span>{run.status==='success'?fmt(run.latency_ms,' ms'):run.error||'Failed'}</span><Status status={run.status}/></div>)}</div>:<Empty icon={Clock3} title="Waiting for run records" description="The backend worker has accepted this experiment. Refresh shortly to inspect results."/>}</div></Modal>}
 
-function AdvancedPage({name}:{name:string}){const label=name||'Intelligence surfaces';if(name==='Settings')return <><PageHeading eyebrow="Workspace" title="Settings" description="Configure access to this single-workspace server. Provider keys stay on the backend."/><Panel><WorkspaceAccess onDone={()=>undefined}/></Panel></>;return <><PageHeading eyebrow="Product surface" title={label} description="PULSE keeps advanced analysis evidence-bound and transparent."/><Panel className="advanced-state"><div className="advanced-orbit"><Sparkles size={28}/></div><div className="eyebrow">Not in this runnable increment</div><h2>{label} needs more measured history.</h2><p>This workspace intentionally does not simulate AI judgments, benchmark scores, regression alerts, public reports, or root-cause explanations. The core provider → benchmark → persisted result path is available now; this surface will consume that evidence as its implementation lands.</p><div className="advanced-grid"><span><Database size={16}/><b>Uses persisted runs</b><small>No fabricated findings</small></span><span><ShieldCheck size={16}/><b>Clear uncertainty</b><small>Possible explanations stay labeled</small></span><span><Gauge size={16}/><b>Comparable conditions</b><small>Snapshots must be compatible</small></span></div></Panel></>}
+function AdvancedPage({name,onNavigate}:{name:string;onNavigate:(view:View,name?:string)=>void}) {
+ const label=name||'Intelligence surfaces';
+ if(name==='Settings')return <><PageHeading eyebrow="Workspace" title="Settings" description="Configure access to this single-workspace server. Provider keys stay on the backend."/><Panel><WorkspaceAccess onDone={()=>undefined}/></Panel></>;
+ if(name==='Methodology')return <><PageHeading eyebrow="Evidence boundaries" title="Methodology" description="What PULSE observes, what it compares, and what it cannot conclude."/><Methodology preview={false}/></>;
+ return <><PageHeading eyebrow="Intelligence / workflow guide" title={label} description={intelligenceDescription(label)}/><IntelligenceSurface key={label} name={label} onNavigate={onNavigate} preview={false}/></>;
+}
 
 function Field({label,hint,children}:{label:string;hint?:string;children:ReactNode}){return <label className="field"><span>{label}</span>{children}{hint&&<small>{hint}</small>}</label>}
 export default App;
