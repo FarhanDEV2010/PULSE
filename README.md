@@ -39,6 +39,10 @@ npm run preview:pages
 
 Open the `/PULSE/` path on the preview server. The Pages build ignores `.env` files and does not expose `VITE_*` variables. It makes no external font or API requests. Do not enter workspace tokens or provider keys on a public static site. See [Pages deployment and testing](docs/PAGES.md) and the [pre-publication review](docs/PUBLICATION_AUDIT.md).
 
+## Observatory interface
+
+The frontend uses a shared observatory shell for both build targets: a local variable font, layered dark/light palettes, a procedural signal illustration, keyboard navigation search (`Ctrl/Cmd+K`), and responsive page layouts. Decorative motion can be paused from the toolbar and is disabled by the system's reduced-motion setting. The signal sculpture and workflow diagrams are explicitly conceptual, never model performance data. Pages has its own honest preview content; the normal workspace keeps its API-connected provider, model, benchmark, history and DNA controls.
+
 ## Run locally
 
 Requirements: **Python 3.12+**, **Node.js 22 LTS** and npm. SQLite and in-process execution need no additional services. Commands below start in the repository root. On PowerShell use `npm.cmd` if script execution policy blocks `npm.ps1`.

@@ -9,10 +9,10 @@ Commands were run from the repository root unless a working directory is shown. 
 | Check | Result | What it proves |
 | --- | --- | --- |
 | `cd backend; python -m pytest -q` | **48 passed, 1 Starlette/httpx deprecation warning** | Backend API, provider/evaluation/intelligence, CLI transport, deployment-helper and migration-safety tests; provider HTTP is mocked |
-| `cd frontend; npm test` | **5 files, 20 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, empty/error/placeholder UI and Pages safety in jsdom; build configuration in Node |
+| `cd frontend; npm test` | **5 files, 23 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, empty/error/placeholder UI and Pages safety in jsdom; build configuration in Node |
 | `cd frontend; npm run build` | **passed** | TypeScript build and Vite production bundle; no empty manual-chunk warning in the latest build |
 | `cd frontend; npm run build:pages; npm run check:pages` | **passed** | Explicit static demo build, `/PULSE/` asset references, expected artifact files and no high-confidence credential patterns |
-| `cd frontend; npm run test:e2e` (installed Chrome) | **1 passed** | Real-browser static preview: all navigation, reload/mobile, disabled actions, empty storage, no API/external requests or page errors |
+| `cd frontend; npm run test:e2e` (installed Chrome) | **5 passed** | Real-browser static preview: navigation/reload, no-backend boundary, keyboard/dialog controls, dark/light accessibility, responsive drawer/reflow and motion preferences |
 | `python scripts/check_migrations.py` | **passed** | Disposable SQLite upgrade/current/check/downgrade/base/re-upgrade/check plus production-mode token-gate, failure-evidence and API startup smoke |
 | `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy and CI-file assertions |
 | `python -m pip wheel --no-deps --wheel-dir <temporary> ./backend ./cli` | **passed** | Isolated PEP 517 wheel build for both Python packages |
@@ -55,6 +55,18 @@ Frontend commit **`44eaaf56eb10765c20827bfb8a60dacc4728287a`** was pushed to the
 | Original local databases and encryption-key file | **all three private baseline hashes unchanged** |
 
 The original repository was made public only after the pre-publication review. No paid plan, budget, spending restriction, provider subscription or deployed backend was created or changed. These are observed results for the specified frontend revision, not a guarantee of future availability or a penetration-test claim.
+
+## Observatory redesign verification
+
+The redesigned frontend was checked locally after implementation:
+
+- **23 unit tests passed** across 5 files, including local API/auth/cache behavior, the static preview boundary, keyboard navigation search, empty search results, dimension tabs and non-persistent appearance/motion controls.
+- Both the normal `/` build and explicit `/PULSE/` Pages build passed. The Pages artifact validator accepted only the expected HTML/CSS/JavaScript, the locally bundled WOFF2 font and its exact OFL license file.
+- **5 real Chrome/Playwright tests passed**: all destinations and reload, no external/API requests or credential forms, dialog/keyboard search/tab behavior, dark/light axe WCAG A/AA checks, 320–1920 px reflow, mobile focus trapping/resize recovery, pause/resume and reduced-motion.
+- Manual agent-browser local-workspace smoke used a **disposable temporary SQLite database**, a throwaway workspace token, and a mocked provider transport that rejects external HTTP. Workspace access → provider save/test → model registration → suite authoring → experiment creation → persisted history/detail → measured DNA all worked. This is integration-test evidence, not live-provider certification; its fixture data is never part of the static build.
+- Production dependency audit reported **0 vulnerabilities**. The original two developer SQLite files and encryption-key file retained their previously recorded SHA-256 hashes.
+
+The existing Pages/CI publication record above refers to the earlier frontend revision. Successful local redesign tests alone do not establish publication of the redesign.
 
 ## Migration safety evidence
 

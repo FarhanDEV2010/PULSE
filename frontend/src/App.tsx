@@ -1,62 +1,41 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, Check, ChevronRight, CircleGauge, Clock3, Database, FlaskConical, Gauge, KeyRound, Layers3, LineChart, ListChecks, Menu, Network, Plus, RefreshCw, Settings2, ShieldCheck, Sparkles, Target, TestTube2, X, Zap } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, Check, ChevronRight, Clock3, Database, FlaskConical, Gauge, KeyRound, Layers3, LineChart, ListChecks, Network, Plus, RefreshCw, ShieldCheck, Sparkles, Target, TestTube2, Zap } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from './services/api';
 import { WorkspaceAccess } from './components/WorkspaceAccess';
 import { DemoPage } from './components/DemoPage';
-import { DEMO_NOTICE, isDemo } from './config';
+import { ObservatoryHero } from './components/Observatory';
+import { WorkspaceShell } from './components/WorkspaceShell';
+import { Modal } from './components/Modal';
+import { isDemo } from './config';
+import type { View } from './navigation';
 import type { DNA, Experiment, Model, Provider, Suite } from './types/api';
-
-type View = 'overview'|'providers'|'models'|'benchmarks'|'dna'|'experiments'|'advanced';
-const nav: {id:View; label:string; icon:typeof Activity; group:string}[] = [
-  {id:'overview',label:'Overview',icon:CircleGauge,group:'Workspace'},
-  {id:'providers',label:'Providers',icon:Network,group:'Workspace'},
-  {id:'models',label:'Models',icon:BrainCircuit,group:'Workspace'},
-  {id:'benchmarks',label:'Benchmark Lab',icon:FlaskConical,group:'Evaluate'},
-  {id:'dna',label:'Model DNA',icon:Activity,group:'Evaluate'},
-  {id:'experiments',label:'Experiment history',icon:ListChecks,group:'Evaluate'},
-  {id:'advanced',label:'Intelligence surfaces',icon:Sparkles,group:'Explore'},
-];
-const advanced = ['Persian Benchmark','Response Diff','Blind Arena','AI Autopsy','Cost Optimizer','Regression Monitor','Community','Settings'];
 
 function fmt(value:number|null|undefined, suffix='') { return value == null ? '—' : `${value.toLocaleString(undefined,{maximumFractionDigits:2})}${suffix}`; }
 function date(value:string|null|undefined) { return value ? new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : 'Not started'; }
 function cn(...values:(string|false|undefined)[]) { return values.filter(Boolean).join(' '); }
 
 function App() {
-  const [view,setView] = useState<View>('overview');
-  const [mobileOpen,setMobileOpen] = useState(false);
-  const [accessOpen,setAccessOpen] = useState(false);
-  const [advancedName,setAdvancedName] = useState('');
-  const go = (next:View, name?:string) => { setView(next); setAdvancedName(name || ''); setMobileOpen(false); };
-  return <div className="app-shell">
-    <Sidebar active={view} onNavigate={go} mobileOpen={mobileOpen} onClose={()=>setMobileOpen(false)} />
-    <main className="main-shell">
-      <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button><div className="crumb"><span>{isDemo ? 'Demo' : 'Workspace'}</span><ChevronRight size={14}/><strong>{advancedName || nav.find(item=>item.id===view)?.label}</strong></div><div className="topbar-actions">{!isDemo&&<button className="text-button" onClick={()=>setAccessOpen(true)}>Workspace access</button>}<span className={cn('live-dot',isDemo&&'demo-status')}><i/> {isDemo ? 'Static preview' : 'Local workspace'}</span><button className="icon-button" aria-label="Settings" onClick={()=>go('advanced','Settings')}><Settings2 size={18}/></button><div className="avatar">P</div></div></header>
-      <div className="page-wrap">
-        {isDemo&&<div className="notice-box warning demo-notice" role="note" aria-label="Demo limitations"><AlertTriangle size={20}/><div><b>Frontend preview — Backend not deployed</b><p>{DEMO_NOTICE} Do not enter API keys or workspace tokens here.</p></div></div>}
-        {isDemo ? <DemoPage view={view} title={advancedName || nav.find(item=>item.id===view)?.label || 'Overview'} onNavigate={go}/> : <>
-        {view==='overview' && <OverviewPage onNavigate={go}/>}
-        {view==='providers' && <ProvidersPage/>}
-        {view==='models' && <ModelsPage/>}
-        {view==='benchmarks' && <BenchmarksPage onNavigate={go}/>}
-        {view==='dna' && <DnaPage/>}
-        {view==='experiments' && <ExperimentsPage/>}
-        {view==='advanced' && <AdvancedPage name={advancedName}/>}
-        </>}
-      </div>
-    </main>
-    {!isDemo&&accessOpen&&<Modal title="Workspace access" onClose={()=>setAccessOpen(false)}><WorkspaceAccess onDone={()=>setAccessOpen(false)}/></Modal>}
-  </div>;
-}
-
-function Sidebar({active,onNavigate,mobileOpen,onClose}:{active:View;onNavigate:(view:View,name?:string)=>void;mobileOpen:boolean;onClose:()=>void}) {
- return <><aside className={cn('sidebar',mobileOpen&&'open')}><div className="brand"><div className="brand-mark"><span/></div><div><b>PULSE</b><small>MODEL INTELLIGENCE</small></div><button className="icon-button close-mobile" onClick={onClose}><X size={18}/></button></div><div className="sidebar-rule"/>
-  {['Workspace','Evaluate','Explore'].map(group=><div className="nav-group" key={group}><span className="nav-label">{group}</span>{nav.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} className={cn('nav-item',active===item.id&&'active')} onClick={()=>onNavigate(item.id)}><Icon size={17}/><span>{item.label}</span>{item.id==='experiments'&&<span className="nav-count" aria-hidden="true">↗</span>}</button>})}</div>)}
-  <div className="nav-group"><span className="nav-label">Intelligence</span>{advanced.map(name=><button key={name} className="nav-item" onClick={()=>onNavigate('advanced',name)}><Sparkles size={15}/><span>{name}</span></button>)}</div>
-   <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={16}/><span><b>{isDemo ? 'Static demo · no backend' : 'Local & encrypted'}</b><small>{isDemo ? 'No keys collected or data stored.' : 'Stored keys are never returned.'}</small></span></div><div className="version">PULSE <span>v0.1.0</span></div></div>
- </aside>{mobileOpen&&<button className="sidebar-scrim" onClick={onClose} aria-label="Close navigation"/>}</>;
+  const [view, setView] = useState<View>('overview');
+  const [accessOpen, setAccessOpen] = useState(false);
+  const [advancedName, setAdvancedName] = useState('');
+  const go = (next: View, name?: string) => { setView(next); setAdvancedName(name || ''); };
+  const titles: Record<View, string> = { overview: 'Overview', providers: 'Providers', models: 'Models', benchmarks: 'Benchmark Lab', dna: 'Model DNA', experiments: 'Experiment history', advanced: 'Intelligence surfaces' };
+  return <>
+    <WorkspaceShell view={view} advancedName={advancedName} onNavigate={go} onAccess={() => setAccessOpen(true)}>
+      {isDemo ? <DemoPage view={view} title={advancedName || titles[view]} onNavigate={go} /> : <>
+        {view === 'overview' && <OverviewPage onNavigate={go} />}
+        {view === 'providers' && <ProvidersPage />}
+        {view === 'models' && <ModelsPage />}
+        {view === 'benchmarks' && <BenchmarksPage onNavigate={go} />}
+        {view === 'dna' && <DnaPage />}
+        {view === 'experiments' && <ExperimentsPage />}
+        {view === 'advanced' && <AdvancedPage name={advancedName} />}
+      </>}
+    </WorkspaceShell>
+    {!isDemo && accessOpen && <Modal title="Workspace access" onClose={() => setAccessOpen(false)}><WorkspaceAccess onDone={() => setAccessOpen(false)} /></Modal>}
+  </>;
 }
 
 function PageHeading({eyebrow,title,description,action}:{eyebrow:string;title:string;description:string;action?:ReactNode}) { return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>; }
@@ -67,15 +46,13 @@ function Loading(){return <div className="loading-line"><span/><span/><span/></d
 function QueryError({error}:{error:Error}){return <div className="error-box"><AlertTriangle size={17}/><div><b>Could not load this surface</b><p>{error.message}</p></div></div>}
 function Status({status}:{status:string}) { return <span className={cn('status',status==='completed'?'success':status.includes('error')||status==='failed'?'danger':status==='running'?'running':'neutral')}><i/>{status.replaceAll('_',' ')}</span>; }
 function Stat({label,value,detail,icon:Icon,accent}:{label:string;value:string;detail:string;icon:typeof Activity;accent?:string}) { return <div className="stat-card"><div className={cn('stat-icon',accent)}><Icon size={17}/></div><span className="stat-label">{label}</span><strong>{value}</strong><small>{detail}</small></div>; }
-function Modal({title,children,onClose}:{title:string;children:ReactNode;onClose:()=>void}) {return <div className="modal-backdrop" onMouseDown={e=>{if(e.currentTarget===e.target)onClose()}}><div className="modal" role="dialog" aria-modal="true" aria-label={title}><div className="modal-head"><h2>{title}</h2><button className="icon-button" onClick={onClose}><X size={18}/></button></div>{children}</div></div>}
-
 function OverviewPage({onNavigate}:{onNavigate:(view:View,name?:string)=>void}) {
  const q=useQuery({queryKey:['overview'],queryFn:api.overview});
  const experiments=useQuery({queryKey:['experiments'],queryFn:api.experiments});
  if(q.isLoading)return <><PageHeading eyebrow="Command center" title="Overview" description="Observable evidence from your model evaluation workspace."/><Loading/></>;
  if(q.error)return <><PageHeading eyebrow="Command center" title="Overview" description="Observable evidence from your model evaluation workspace."/><QueryError error={q.error as Error}/></>;
  const data=q.data!; const recent=experiments.data || data.recent_experiments;
- return <><PageHeading eyebrow="Command center" title="Overview" description="A measured view of providers, experiments, and model behavior." action={<button className="button primary" onClick={()=>onNavigate('benchmarks')}><Plus size={16}/> New experiment</button>}/>
+ return <><PageHeading eyebrow="Command center" title="Overview" description="A measured view of providers, experiments, and model behavior." action={<button className="button primary" onClick={()=>onNavigate('benchmarks')}><Plus size={16}/> New experiment</button>}/><ObservatoryHero onNavigate={onNavigate} demo={false}/>
   <div className="signal-banner"><div className="signal-mark"><Zap size={17}/></div><div><b>Measurement first</b><span>Metrics appear only after a real provider-backed run. No synthetic scores are shown.</span></div><button className="text-button" onClick={()=>onNavigate('advanced','Methodology')}>View methodology <ArrowUpRight size={14}/></button></div>
   <div className="stats-grid"><Stat label="Configured providers" value={String(data.providers_count)} detail="Encrypted configurations" icon={Network} accent="blue"/><Stat label="Available models" value={String(data.models_count)} detail="Enabled model configs" icon={BrainCircuit} accent="violet"/><Stat label="Benchmark runs" value={String(data.runs_count)} detail="Persisted observations" icon={TestTube2} accent="amber"/><Stat label="Average latency" value={fmt(data.mean_latency_ms,' ms')} detail="Successful runs only" icon={Clock3} accent="green"/></div>
   <div className="content-grid two-thirds"><Panel><PanelHead title="Experiment activity" meta="Latest persisted experiments" action={<button className="text-button" onClick={()=>onNavigate('experiments')}>View all <ArrowUpRight size={14}/></button>}/>{recent.length===0?<Empty icon={FlaskConical} title="No experiments yet" description="Configure a provider and model, then create a benchmark run to establish your first baseline." action={<button className="button secondary" onClick={()=>onNavigate('providers')}>Configure provider</button>}/>:<div className="activity-list">{recent.slice(0,6).map(exp=><button className="activity-row" key={exp.id} onClick={()=>onNavigate('experiments')}><div className="activity-symbol"><FlaskConical size={16}/></div><div className="activity-main"><b>{exp.id.slice(0,8)}…</b><span>{exp.model_ids.length} model{exp.model_ids.length===1?'':'s'} · {exp.execution_parameters.case_count as number || 0} cases</span></div><Status status={exp.status}/><time>{date(exp.created_at)}</time><ChevronRight size={15}/></button>)}</div>}</Panel><Panel><PanelHead title="Workspace health" meta="Live database summary"/><div className="health-list"><HealthRow icon={Database} label="Database" value="Connected" positive/><HealthRow icon={KeyRound} label="Secret storage" value="Encrypted" positive/><HealthRow icon={Activity} label="Regression alerts" value={data.recent_alerts.length ? `${data.recent_alerts.length} active`:'No evidence yet'} positive={!data.recent_alerts.length}/></div><div className="panel-footnote">{data.notice}</div></Panel></div>

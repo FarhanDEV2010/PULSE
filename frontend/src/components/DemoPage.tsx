@@ -1,53 +1,99 @@
-import { Activity, ArrowUpRight, BrainCircuit, Clock3, Database, FlaskConical, KeyRound, ListChecks, Network, Plus, RefreshCw, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BrainCircuit, Check, ChevronRight, CircleDashed, Clock3, Fingerprint, FlaskConical, GitCompareArrows, Globe2, KeyRound, Layers3, ListChecks, LockKeyhole, Network, Plus, Radio, RefreshCw, ScanLine, ShieldCheck, Sparkles, Target, Workflow, Zap, Activity } from 'lucide-react';
+import { useState } from 'react';
+import { evidencePrinciples, type Navigate, type View } from '../navigation';
+import { ObservatoryHero, SignalCore } from './Observatory';
 
-type DemoView = 'overview' | 'providers' | 'models' | 'benchmarks' | 'dna' | 'experiments' | 'advanced';
-type Props = { view: DemoView; title: string; onNavigate: (view: DemoView, name?: string) => void };
-const descriptions: Record<DemoView, string> = {
-  overview: 'Explore the PULSE interface. This static preview has no workspace, connected providers, or measured results.',
-  providers: 'Provider connections require a separately deployed backend. This public demo never collects API keys.',
-  models: 'Model registration and pricing configuration are unavailable without the backend.',
-  benchmarks: 'Explore the evaluation workspace layout. Suites and experiments require a deployed backend and provider.',
-  dna: 'Model profiles require actual persisted runs. There are no model scores in this static preview.',
-  experiments: 'Experiment execution and stored results are unavailable. No benchmark has been run by this demo.',
-  advanced: 'This is an interface preview, not an active analysis or account service.',
+type Props = { view: View; title: string; onNavigate: Navigate };
+const descriptions: Record<View, string> = {
+  overview: 'A little less guesswork. A lot more perspective.',
+  providers: 'Great evidence starts with a deliberate connection.',
+  models: 'Different models. One considered perspective.',
+  benchmarks: 'Good questions deserve a better testing ground.',
+  dna: 'No universal scores. Just a distinct, observable signature.',
+  experiments: 'The story behind every observation, kept in context.',
+  advanced: 'Look closer. Keep the boundaries of your evidence in view.',
 };
-const metrics: [string, typeof Network][] = [
-  ['Configured providers', Network], ['Available models', BrainCircuit],
-  ['Benchmark runs', FlaskConical], ['Average latency', Clock3],
+const metrics = [
+  { label: 'Configured providers', icon: Network, accent: 'green', caption: 'Connections start here' },
+  { label: 'Available models', icon: BrainCircuit, accent: 'violet', caption: 'Exact identities, not aliases' },
+  { label: 'Benchmark runs', icon: FlaskConical, accent: 'blue', caption: 'Evidence, not impressions' },
+  { label: 'Average latency', icon: Clock3, accent: 'amber', caption: 'Only observed timings' },
 ];
-const statuses: [string, string, typeof Database][] = [
-  ['Backend', 'Not deployed', Database], ['API connections', 'Disabled', Network],
-  ['Credentials', 'Not collected', KeyRound],
+const dimensions = [
+  { name: 'Latency', icon: Clock3, detail: 'How long did the response take?', explanation: 'Measured request duration, not an animation or an estimated speed ranking. A useful observation needs real requests and defined conditions.' },
+  { name: 'Reliability', icon: ShieldCheck, detail: 'Did the request succeed?', explanation: 'Successful outcomes, failures, and repetitions need to stay visible together. Reliability is observed across actual persisted runs.' },
+  { name: 'Task evidence', icon: Target, detail: 'What was the response measured against?', explanation: 'Authored cases and explicit evaluation methods provide context. A task without a reference does not magically get an objective score.' },
 ];
 
-// Independent from the API components: no queries, mutations, forms, storage,
-// simulated model results, or connection/health claims are made in Pages mode.
+function ConceptDiagram({ type }: { type: 'connections' | 'models' | 'lab' }) {
+  return <div className={`concept-diagram diagram-${type}`} aria-hidden="true"><div className="diagram-grid" />
+    {type === 'connections' ? <><svg viewBox="0 0 500 240" fill="none"><path d="M97 70C210 70 170 120 250 120s50-50 153-50M97 170c113 0 73-50 153-50s50 50 153 50" /><path className="diagram-flow" d="M97 70C210 70 170 120 250 120s50-50 153-50" /></svg><span className="diagram-node node-left-top"><Network size={22} /></span><span className="diagram-node node-left-bottom"><Globe2 size={22} /></span><span className="diagram-node node-center"><Activity size={30} /></span><span className="diagram-node node-right-top"><BrainCircuit size={22} /></span><span className="diagram-node node-right-bottom"><Layers3 size={22} /></span></> : type === 'models' ? <div className="model-signatures">{[0, 1, 2].map(i => <div className={`signature signature-${i}`} key={i}><Fingerprint size={64} strokeWidth={.8} /><span>IDENTITY / 0{i + 1}</span></div>)}</div> : <div className="lab-path"><span><Layers3 size={27} /><small>AUTHOR</small></span><i /><span><FlaskConical size={32} /><small>EXECUTE</small></span><i /><span><ScanLine size={27} /><small>OBSERVE</small></span></div>}
+    <span className="illustration-caption">CONCEPTUAL DIAGRAM · NO LIVE CONNECTION</span>
+  </div>;
+}
+
+function Overview({ onNavigate }: { onNavigate: Navigate }) {
+  return <><ObservatoryHero onNavigate={onNavigate} demo />
+    <div className="section-heading"><div><span className="eyebrow">01 / THE WORKSPACE</span><h2>Your signal, at a glance.</h2></div><span className="section-meta"><CircleDashed size={13} />Awaiting a connected backend</span></div>
+    <div className="stats-grid">{metrics.map(({ label, icon: Icon, accent, caption }, index) => <section className={`stat-card stat-${accent}`} key={label}><div className="stat-top"><span className={`stat-icon ${accent}`}><Icon size={18} /></span><span className="metric-index">0{index + 1} /</span></div><span className="stat-label">{label}</span><strong>—</strong><div className="stat-bottom"><small>{caption}</small><CircleDashed size={17} className="unmeasured-mark" aria-hidden="true" /></div><span className="sr-only">Backend not deployed. No measured value.</span></section>)}</div>
+    <div className="overview-bento"><section className="panel journey-panel"><div className="panel-head"><div><span className="eyebrow">YOUR NEXT CHAPTER</span><h2>From curiosity to clarity.</h2></div><span className="small-label">THE WORKFLOW</span></div><p className="journey-intro">An intentional path from a model connection to a reproducible observation.</p><div className="journey-steps">{[
+      { title: 'Connect your perspective', text: 'Bring your own OpenAI-compatible endpoint.', icon: Network, view: 'providers' as const, action: 'Explore providers' },
+      { title: 'Ask a better question', text: 'Define a case. Make the conditions explicit.', icon: FlaskConical, view: 'benchmarks' as const, action: 'Explore the lab' },
+      { title: 'Follow the evidence', text: 'Inspect outcomes without losing their context.', icon: ScanLine, view: 'experiments' as const, action: 'Explore experiments' },
+    ].map(({ title, text, icon: Icon, view, action }, i) => <button className="journey-step" key={title} onClick={() => onNavigate(view)} aria-label={action}><span className="journey-line" aria-hidden="true" /><span className="journey-icon"><Icon size={19} /></span><span className="journey-copy"><small>STEP 0{i + 1}</small><b>{title}</b><span>{text}</span></span><ArrowUpRight size={17} /></button>)}</div><div className="panel-caption"><LockKeyhole size={13} />Execution requires your own deployed backend. This preview makes no model calls.</div></section>
+      <section className="panel perspective-panel"><div className="perspective-heading"><span className="eyebrow">THE PULSE PRINCIPLE</span><ArrowUpRight size={19} /></div><div className="perspective-art" aria-hidden="true"><Fingerprint size={124} strokeWidth={.7} /><div /><span>NOT A UNIVERSAL SCORE.</span></div><h2>A model is more<br />than a leaderboard.</h2><p>Understand its behavior under your conditions. Not somebody else’s assumptions.</p><button className="text-button" onClick={() => onNavigate('dna')}>Discover Model DNA<ArrowRight size={15} /></button></section></div>
+    <section className="evidence-banner"><span className="evidence-symbol"><ShieldCheck size={28} strokeWidth={1.3} /></span><div><span className="eyebrow">HONEST BY DESIGN</span><h2>Missing evidence stays missing.</h2><p>No synthetic scores, connected-status theater, or private workspace data. Just a considered place to explore.</p></div><button className="button secondary" onClick={() => onNavigate('advanced', 'Methodology')}>Our methodology<ArrowUpRight size={16} /></button></section>
+  </>;
+}
+
+function Infrastructure({ view, onNavigate }: { view: 'providers' | 'models'; onNavigate: Navigate }) {
+  const providers = view === 'providers';
+  return <><div className="surface-bento"><section className="panel infrastructure-stage"><div className="panel-head"><div><span className="eyebrow">{providers ? 'CONNECTION ARCHITECTURE' : 'MODEL IDENTITY'}</span><h2>{providers ? 'Your endpoints. Your perspective.' : 'Every model has a signature.'}</h2></div><span className="outline-badge">CONCEPT</span></div><ConceptDiagram type={providers ? 'connections' : 'models'} /><div className="infrastructure-copy"><h3>{providers ? 'A clear line from provider to evidence.' : 'Know exactly what you are comparing.'}</h3><p>{providers ? 'PULSE is designed around explicit, operator-configured OpenAI-compatible endpoints. The illustration is not a list of connected services.' : 'Keep provider identity, exact model identifiers, capabilities, and unverified pricing separate. There are no registered models in this static preview.'}</p></div></section><section className="panel preview-guide"><span className="eyebrow">THE REAL WORKSPACE</span><h2>{providers ? 'Connect deliberately.' : 'Identity before inference.'}</h2>{(providers ? [{ icon: Globe2, title: 'Explicit endpoints', text: 'Your configured base URL, not an assumed provider.' }, { icon: KeyRound, title: 'Keys stay with your backend', text: 'Never enter a credential on this public demo.' }, { icon: ShieldCheck, title: 'Verify before you run', text: 'Connection tests belong in a deployed workspace.' }] : [{ icon: Fingerprint, title: 'Exact model identifiers', text: 'A reproducible run starts with a precise identity.' }, { icon: Layers3, title: 'Separate configuration', text: 'Capabilities and prices are explicit assumptions.' }, { icon: CircleDashed, title: 'No invented catalog', text: 'Register only models your endpoint actually supports.' }]).map(({ icon: Icon, title, text }) => <div className="guide-item" key={title}><span><Icon size={19} /></span><div><b>{title}</b><p>{text}</p></div></div>)}<button className="button secondary" onClick={() => onNavigate(providers ? 'models' : 'benchmarks')}>{providers ? 'Explore model registry' : 'Explore Benchmark Lab'}<ArrowUpRight size={16} /></button></section></div><BackendBoundary title={providers ? 'No providers connected in this preview.' : 'A registry waiting for real identities.'} text={providers ? 'Adding a provider requires a separately deployed backend. This demo never collects API keys or tests connections.' : 'Registration and pricing configuration require a deployed backend. No model names, scores, or connection states are simulated.'} /></>;
+}
+
+function Benchmarks() {
+  return <><section className="panel lab-stage"><div className="lab-stage-copy"><span className="eyebrow">DESIGN THE CONDITIONS</span><h2>Build evidence.<br /><span>Not impressions.</span></h2><p>A useful benchmark begins before the first response. Define the prompt, reference, scoring method, and repetitions deliberately.</p><div className="pill-row"><span><Target size={13} />Authored cases</span><span><RefreshCw size={13} />Repeatable conditions</span></div></div><ConceptDiagram type="lab" /></section><div className="section-heading"><div><span className="eyebrow">THE ANATOMY OF A RUN</span><h2>Nothing hidden behind a number.</h2></div><span className="section-meta">WORKFLOW GUIDE · NOT AN ACTIVE RUN</span></div><div className="principle-grid">{[{ title: 'An explicit question', text: 'Author the test case, prompt, and reference. No reference? Keep it unscored.', icon: Target }, { title: 'Comparable conditions', text: 'Keep the exact model identifiers, repetitions, and execution settings in view.', icon: GitCompareArrows }, { title: 'A preserved outcome', text: 'Inspect responses, failures, timings, and scoring methods in their original context.', icon: ListChecks }].map(({ title, text, icon: Icon }, i) => <section className="principle-card" key={title}><span className="principle-number">0{i + 1}</span><Icon size={24} strokeWidth={1.3} /><h3>{title}</h3><p>{text}</p></section>)}</div><BackendBoundary title="The lab is open to explore. Execution is not." text="Creating suites, calling providers, and running experiments are disabled on GitHub Pages. No benchmark is being run and no data is saved." /></>;
+}
+
+function ModelDNA() {
+  const [active, setActive] = useState(0);
+  return <><section className="panel dna-stage"><div className="dna-stage-copy"><span className="eyebrow">BEHAVIOR HAS A SIGNATURE</span><h2>Meet the model.<br /><span>Beyond its name.</span></h2><p>A profile built from observed runs, not an invented all-purpose score. Select a dimension to explore what it means.</p><div className="dimension-tabs" role="tablist" aria-label="Measurement dimensions">{dimensions.map((dimension, i) => <button id={`dimension-tab-${i}`} key={dimension.name} role="tab" aria-selected={active === i} aria-controls={`dimension-panel-${i}`} tabIndex={active === i ? 0 : -1} onClick={() => setActive(i)} onKeyDown={event => { if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 0 : event.key === 'End' ? dimensions.length - 1 : (active + (event.key === 'ArrowRight' ? 1 : -1) + dimensions.length) % dimensions.length; setActive(next); document.getElementById(`dimension-tab-${next}`)?.focus(); } }}>{dimension.name}</button>)}</div><div className="dimension-panel" id={`dimension-panel-${active}`} role="tabpanel" aria-labelledby={`dimension-tab-${active}`} key={active}><h3>{dimensions[active].detail}</h3><p>{dimensions[active].explanation}</p></div></div><div className="dna-art"><SignalCore compact /><span className="dna-art-note"><Fingerprint size={14} />Conceptual signature · no model selected</span></div></section><BackendBoundary title="A real profile needs real observations." text="No model is selected, no score has been measured, and no latency has been recorded. The visualization is an abstract identity illustration, not performance data." /></>;
+}
+
+function ExperimentHistory() {
+  return <><section className="panel experiment-preview"><div className="panel-head"><div><span className="eyebrow">THE EVIDENCE LOG</span><h2>Every observation has a story.</h2></div><span className="outline-badge"><LockKeyhole size={12} />NO BACKEND</span></div><div className="history-columns" aria-hidden="true"><span>EXPERIMENT</span><span>MODEL</span><span>OUTCOME</span><span>CONTEXT</span></div><div className="history-empty"><span className="history-icon"><ListChecks size={30} strokeWidth={1.2} /></span><h3>A clean slate. Not a fabricated history.</h3><p>In a connected workspace, this is where completed, failed, and cancelled runs keep their context. This static preview has no stored experiments.</p></div><div className="evidence-fields"><span><Check size={13} />Exact model identity</span><span><Check size={13} />Execution conditions</span><span><Check size={13} />Responses & failures</span><span><Check size={13} />Recorded timing</span></div></section></>;
+}
+
+function BackendBoundary({ title, text }: { title: string; text: string }) {
+  return <aside className="backend-boundary"><span className="boundary-icon"><LockKeyhole size={19} /></span><div><b>{title}</b><p>{text}</p></div><span className="boundary-label">PREVIEW ONLY</span></aside>;
+}
+
+function Methodology() {
+  return <><section className="methodology-intro"><span className="methodology-star" aria-hidden="true">✳</span><span className="eyebrow">OUR POINT OF VIEW</span><h2>Less mythology.<br /><span>More methodology.</span></h2><p>PULSE measures observable behavior under specified conditions. Not intelligence as a single number. Not hidden reasoning. And never certainty the evidence cannot support.</p></section><div className="principle-grid">{evidencePrinciples.map(({ icon: Icon, title, description }, i) => <section className="principle-card" key={title}><span className="principle-number">0{i + 1}</span><Icon size={25} strokeWidth={1.4} /><h3>{title}</h3><p>{description}</p></section>)}</div><section className="panel methodology-rules"><div><ShieldCheck size={22} /><h2>The boundaries are part of the result.</h2></div><ul>{['No fabricated scores, runs, or provider connections.', 'Missing references remain missing. Unverified pricing remains unknown.', 'Latency, success, and task scores mean something only in context.', 'An abstract visual is not evidence. This demo performs no measurements.'].map(rule => <li key={rule}><Check size={16} />{rule}</li>)}</ul></section></>;
+}
+
+function Advanced({ title, onNavigate }: { title: string; onNavigate: Navigate }) {
+  if (title === 'Methodology') return <Methodology />;
+  if (title === 'Settings') return <div className="settings-grid"><section className="panel settings-card"><span className="settings-emblem"><ShieldCheck size={27} /></span><span className="eyebrow">THE PUBLIC PREVIEW</span><h2>Made to explore.<br />Not to collect.</h2><p>There is no workspace account or server connection on this site. Workspace tokens and provider keys cannot be entered here.</p><div className="settings-row"><span>Backend</span><b>Not deployed</b></div><div className="settings-row"><span>API connections</span><b>Disabled</b></div><div className="settings-row"><span>Credentials & workspace data</span><b>Not collected</b></div><div className="settings-row"><span>Appearance preferences</span><b>This tab only</b></div></section><section className="panel settings-card"><span className="eyebrow">MAKE IT YOURS</span><h2>A calmer kind of control.</h2><p>Use the sun/moon button in the toolbar to switch appearance. Pause decorative animations with the motion button. Your system’s reduced-motion preference is respected automatically.</p><span className="settings-art" aria-hidden="true"><span /><span /><span /></span><button className="button secondary" onClick={() => onNavigate('advanced', 'Methodology')}>Read our methodology<ArrowUpRight size={16} /></button></section></div>;
+  const cards = [
+    { name: 'Response Diff', icon: GitCompareArrows, text: 'A surface for side-by-side response context.', tag: 'COMPARISON' },
+    { name: 'Persian Benchmark', icon: Globe2, text: 'A place for language-specific authored evaluations.', tag: 'LANGUAGE' },
+    { name: 'AI Autopsy', icon: ScanLine, text: 'A surface for inspecting evidence around failures.', tag: 'INTERPRETATION' },
+    { name: 'Regression Monitor', icon: Activity, text: 'A place to examine change across compatible runs.', tag: 'CHANGE' },
+  ];
+  return <><section className="intelligence-intro"><div><span className="eyebrow">A WIDER FIELD OF VIEW</span><h2>{title === 'Intelligence surfaces' ? <>More ways to look.<br /><span>The same standard of evidence.</span></> : <>{title}.<br /><span>Evidence comes first.</span></>}</h2><p>These are product surfaces, not working analysis services in this preview. No AI judgments, alerts, reports, or explanations are simulated.</p></div><span className="intelligence-art" aria-hidden="true"><Sparkles size={80} strokeWidth={.8} /><i /><i /></span></section><div className="intelligence-grid">{cards.map(({ name, icon: Icon, text, tag }) => <button className={`intelligence-card ${name === title ? 'selected' : ''}`} key={name} onClick={() => onNavigate('advanced', name)}><span className="intelligence-card-top"><Icon size={24} strokeWidth={1.3} /><ArrowUpRight size={18} /></span><span className="eyebrow">{tag}</span><h3>{name}</h3><p>{text}</p><span className="planned-label"><CircleDashed size={12} />Interface concept · not operational</span></button>)}</div><BackendBoundary title={`${title} is an interface preview only.`} text="Advanced analysis requires an implemented surface and real persisted evidence. Navigation is available; server execution, public reports, and automated judgments are not." /></>;
+}
+
 export function DemoPage({ view, title, onNavigate }: Props) {
-  const actions: Partial<Record<DemoView, [string, typeof Plus]>> = {
-    providers: ['Add provider', Plus], models: ['Register model', Plus],
-    benchmarks: ['Run experiment', Zap], experiments: ['Refresh', RefreshCw],
-  };
-  const action = actions[view];
-  const ActionIcon = action?.[1];
-  return <>
-    <div className="page-heading"><div><div className="eyebrow">Frontend demo</div><h1>{title}</h1><p>{descriptions[view]}</p></div>
-      {action&&ActionIcon&&<button className="button primary" disabled title="Requires a deployed backend"><ActionIcon size={16}/>{action[0]}</button>}
-    </div>
-    {view==='overview' ? <>
-      <div className="signal-banner"><div className="signal-mark"><Zap size={17}/></div><div><b>Measurement first</b><span>No synthetic scores or private workspace data are included. Missing evidence stays missing.</span></div><button className="text-button" onClick={()=>onNavigate('advanced','Methodology')}>View methodology <ArrowUpRight size={14}/></button></div>
-      <div className="stats-grid">{metrics.map(([label, Icon]) => <div className="stat-card" key={label}><div className="stat-icon"><Icon size={17}/></div><span className="stat-label">{label}</span><strong>—</strong><small>Backend not deployed</small></div>)}</div>
-      <div className="content-grid two-thirds"><section className="panel"><div className="panel-head"><div><h2>Experiment activity</h2><span>No live workspace is connected</span></div></div><div className="empty"><div className="empty-icon"><FlaskConical size={20}/></div><h3>No measured results in this preview</h3><p>Browse the interface using the navigation. Running experiments is disabled on GitHub Pages.</p><button className="button secondary" onClick={()=>onNavigate('benchmarks')}>Explore Benchmark Lab <ArrowUpRight size={14}/></button></div></section>
-        <section className="panel"><div className="panel-head"><div><h2>Demo status</h2><span>Static files only, not a server health check</span></div></div><div className="health-list">{statuses.map(([label, value, Icon])=><div className="health-row" key={label}><Icon size={16}/><span>{label}</span><b>{value}</b></div>)}</div></section></div>
-      <section className="panel method-panel"><div className="method-copy"><div className="eyebrow">What PULSE measures</div><h2>Observable behavior under specified conditions.</h2><p>In a separately deployed workspace, evidence is tied to prompts, model identifiers, timestamps, and outcomes. This demo does not perform those measurements.</p></div><div className="method-tags"><span><ShieldCheck size={14}/>No fabricated findings</span></div></section>
-    </> : <>
-      {view==='benchmarks'&&<div className="lab-intro"><div className="lab-icon"><FlaskConical size={22}/></div><div><h2>Build evidence, not impressions.</h2><p>A real workspace records prompts, repetitions, provider outcomes, latency, and scoring methods. None are generated by this static site.</p></div></div>}
-      {view==='dna'&&<div className="selector-row"><label>Choose a model<select disabled value=""><option value="">Unavailable — Backend not deployed</option></select></label></div>}
-      <section className="panel"><div className="empty"><div className="empty-icon">{view==='providers'?<Network size={20}/>:view==='models'?<BrainCircuit size={20}/>:view==='benchmarks'?<FlaskConical size={20}/>:view==='dna'?<Activity size={20}/>:view==='experiments'?<ListChecks size={20}/>:<Sparkles size={20}/>}</div>
-        <h3>{view==='advanced' ? 'Interface preview only' : 'Backend required'}</h3>
-        <p>{view==='advanced' ? `${title} is not operational on this site. No AI judgments, alerts, public reports, or account settings are simulated.` : 'No server is connected. Adding providers, registering models, creating suites, and running experiments are disabled. No data is saved.'}</p>
-        {view==='advanced'&&title==='Settings'&&<p>Workspace tokens and provider keys cannot be entered here.</p>}
-        <button className="button secondary" onClick={()=>onNavigate('overview')}>Back to overview <ArrowUpRight size={14}/></button>
-      </div></section>
-    </>}
+  const actions: Partial<Record<View, [string, typeof Plus]>> = { providers: ['Add provider', Plus], models: ['Register model', Plus], benchmarks: ['Run experiment', Zap], experiments: ['Refresh', RefreshCw] };
+  const action = actions[view]; const ActionIcon = action?.[1];
+  return <><div className={`page-heading ${view === 'overview' ? 'overview-heading' : ''}`}><div><div className="eyebrow">{view === 'overview' ? 'YOUR INDEPENDENT LENS ON AI' : `THE OBSERVATORY / ${view === 'advanced' ? 'EXPLORE' : view.toUpperCase()}`}</div><h1 aria-label={title}>{title}<span className="heading-period" aria-hidden="true">.</span></h1><p>{descriptions[view]}</p></div>{view === 'overview' ? <span className="overview-stamp"><Radio size={15} /><span>THE SIGNAL STARTS HERE<small>Open source. Open perspective.</small></span></span> : action && ActionIcon && <div className="disabled-action"><button className="button secondary" disabled title="Requires a deployed backend"><ActionIcon size={16} />{action[0]}</button><small><LockKeyhole size={10} />Requires backend</small></div>}</div>
+    {view === 'overview' && <Overview onNavigate={onNavigate} />}
+    {(view === 'providers' || view === 'models') && <Infrastructure view={view} onNavigate={onNavigate} />}
+    {view === 'benchmarks' && <Benchmarks />}
+    {view === 'dna' && <ModelDNA />}
+    {view === 'experiments' && <ExperimentHistory />}
+    {view === 'advanced' && <Advanced title={title} onNavigate={onNavigate} />}
+    {view !== 'overview' && <div className="surface-return"><button className="text-button" onClick={() => onNavigate('overview')}>Back to overview<ChevronRight size={14} /></button><span><Workflow size={13} />An interface to explore. A methodology to trust.</span></div>}
   </>;
 }

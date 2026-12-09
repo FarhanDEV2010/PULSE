@@ -26,7 +26,7 @@ describe('GitHub Pages static demo', () => {
   it('declares the backend unavailable and never mounts workspace queries or forms', async () => {
     renderDemo();
     expect(screen.getByRole('note', { name: 'Demo limitations' })).toHaveTextContent('Backend is not deployed');
-    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Overview', exact: true })).toBeInTheDocument();
     expect(screen.getAllByText('—')).toHaveLength(4);
     expect(screen.queryByText('Connected', { exact: true })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Workspace access' })).not.toBeInTheDocument();
@@ -40,8 +40,8 @@ describe('GitHub Pages static demo', () => {
       'Intelligence surfaces', 'Persian Benchmark', 'Response Diff', 'Blind Arena', 'AI Autopsy',
       'Cost Optimizer', 'Regression Monitor', 'Community', 'Settings'];
     for (const name of destinations) {
-      await user.click(within(screen.getByRole('complementary')).getByRole('button', { name, exact: true }));
-      expect(screen.getByRole('heading', { name, exact: true })).toBeInTheDocument();
+      await user.click(within(screen.getByRole('complementary', { name: 'Workspace navigation' })).getByRole('button', { name, exact: true }));
+      expect(screen.getByRole('heading', { name, exact: true, level: 1 })).toBeInTheDocument();
       expect(screen.getByRole('note', { name: 'Demo limitations' })).toBeInTheDocument();
       expect(document.querySelector('input, textarea, form')).toBeNull();
     }
@@ -52,6 +52,47 @@ describe('GitHub Pages static demo', () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('keeps appearance and animation controls in tab memory only', async () => {
+    const user = renderDemo();
+    await user.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await user.click(screen.getByRole('button', { name: 'Pause animations' }));
+    expect(screen.getByRole('button', { name: 'Resume animations' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Resume animations' }));
+    expect(screen.getByRole('button', { name: 'Pause animations' })).toHaveAttribute('aria-pressed', 'false');
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('filters local navigation and handles empty keyboard selection without a request', async () => {
+    const user = renderDemo();
+    await user.click(screen.getByRole('button', { name: 'Search navigation' }));
+    const input = screen.getByRole('combobox', { name: 'Find a page' });
+    await user.type(input, 'no-such-surface');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(screen.getByText(/No surfaces found/)).toBeInTheDocument();
+    await user.clear(input);
+    await user.type(input, 'Model DNA{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Model DNA', exact: true, level: 1 })).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('explains dimensions with accessible tabs instead of fabricating scores', async () => {
+    const user = renderDemo();
+    await user.click(screen.getByRole('button', { name: 'Model DNA', exact: true }));
+    const latency = screen.getByRole('tab', { name: 'Latency' });
+    latency.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Reliability' })).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Did the request succeed?');
+    await user.keyboard('{End}');
+    expect(screen.getByRole('tab', { name: 'Task evidence' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('What was the response measured against?');
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('rejects every API method before fetch, even with an attempted workspace token', async () => {

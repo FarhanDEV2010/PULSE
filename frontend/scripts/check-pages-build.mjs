@@ -15,8 +15,20 @@ function check(directory) {
     const stat = lstatSync(path);
     assert(!stat.isSymbolicLink(), 'Symlinks must not be deployed');
     if (stat.isDirectory()) { check(path); continue; }
-    assert(['.html', '.js', '.css'].includes(extname(path)), `Unexpected public artifact file: ${relative(root, path)}`);
-    const text = readFileSync(path, 'utf8');
+    const isFontLicense = relative(root, path).replaceAll('\\', '/') === 'licenses/manrope-OFL.txt';
+    assert(['.html', '.js', '.css', '.woff2'].includes(extname(path)) || isFontLicense, `Unexpected public artifact file: ${relative(root, path)}`);
+    const bytes = readFileSync(path);
+    if (extname(path) === '.woff2') {
+      assert(bytes.subarray(0, 4).toString() === 'wOF2', 'Invalid local font artifact');
+      assert(relative(root, path).startsWith('assets'), 'Fonts must be bundled assets');
+      files++;
+      continue;
+    }
+    const text = bytes.toString('utf8');
+    if (isFontLicense) {
+      assert(text.includes('Copyright 2019 The Manrope Project Authors'), 'Missing bundled font copyright');
+      assert(text.includes('SIL OPEN FONT LICENSE Version 1.1'), 'Missing bundled font license');
+    }
     assert(!credentialPatterns.some(pattern => pattern.test(text)), `Potential credential in ${relative(root, path)} (value withheld)`);
     assert(!text.includes('sourceMappingURL='), 'Public sourcemaps are disabled');
     files++;
