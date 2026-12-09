@@ -1,5 +1,9 @@
 # Frontend-only GitHub Pages
 
+## Verified publication
+
+The live demo is **https://farhandev2010.github.io/PULSE/**. Frontend commit `44eaaf56eb10765c20827bfb8a60dacc4728287a` was published through [Pages run 48324149888](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149888): build, deploy, and unauthenticated live-site browser verification all succeeded. A second real Chrome check from the development host also passed. The public index and all three generated asset URLs returned HTTP 200; fetched asset hashes matched the tested local build. This verifies a static demo, not backend deployment.
+
 ## Two separate build targets
 
 - `npm run build` keeps base `/` and the normal API-enabled local/Compose workspace.

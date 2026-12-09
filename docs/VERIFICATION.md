@@ -39,6 +39,23 @@ The CI workflow at commit `756dae7` did run remotely: [run 48300588956](https://
 
 The Pages target adds an explicit no-backend build under `/PULSE/`; see [PAGES.md](PAGES.md). Local validation includes unit tests, both build targets, artifact checks and a real Chrome/Playwright navigation/reload/mobile/no-API smoke. Publication requires separate confirmation from the real Pages deployment, not these preparation checks. The [pre-publication credential review](PUBLICATION_AUDIT.md) records scope and limitations.
 
+## Actual publication and remote verification
+
+Frontend commit **`44eaaf56eb10765c20827bfb8a60dacc4728287a`** was pushed to the public repository and verified:
+
+| Remote or public check | Observed result |
+| --- | --- |
+| [Pages run 48324149888](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149888) | **build, deploy, verify: all successful** |
+| [CI run 48324149768](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149768) | **all five jobs successful**: Python 3.12/3.13, frontend, containers, real PostgreSQL migrations |
+| GitHub Pages settings and deployment API | **source `workflow`, HTTPS enforced, deployment `success`** |
+| [Public demo](https://farhandev2010.github.io/PULSE/) and three CSS/JS assets without authentication | **HTTP 200**; all fetched asset hashes match the locally verified Pages build |
+| Chrome/Playwright against that public URL from the development host | **1 passed**, including navigation/reload/mobile, disabled server actions, no credential forms, no browser storage writes, no external/API requests, failed requests/responses or page errors |
+| New Actions logs and actual uploaded Pages artifact | **97 log files / 7,209 lines** and **4 static artifact files** scanned with redacted Gitleaks and known-credential exact comparisons; **no findings** |
+| Post-commit complete Git-history scan | **3 commits scanned, no findings** |
+| Original local databases and encryption-key file | **all three private baseline hashes unchanged** |
+
+The original repository was made public only after the pre-publication review. No paid plan, budget, spending restriction, provider subscription or deployed backend was created or changed. These are observed results for the specified frontend revision, not a guarantee of future availability or a penetration-test claim.
+
 ## Migration safety evidence
 
 The developer database was inspected read-only before adding the adoption helper. It contained the expected tables, an empty `alembic_version`, no provider/model/experiment/run records at that time, and the old 20-character failure-confidence column. The original file was never pointed at destructive migration round trips.

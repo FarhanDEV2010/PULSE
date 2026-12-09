@@ -23,6 +23,8 @@ The API implementations are not claims of provider compatibility, statistical va
 
 ## Frontend-only GitHub Pages demo
 
+**Published demo:** [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/) — [successful build, deployment and live-browser verification](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149888).
+
 The Pages target is a **static interface preview**, not a deployed PULSE backend. It displays a permanent backend-not-deployed notice, no real or simulated measurements, no credential forms, and disabled server actions. The API client also refuses requests in this build. Local and Compose builds retain their existing backend-connected behavior.
 
 From `frontend/`:
