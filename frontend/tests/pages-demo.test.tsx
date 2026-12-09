@@ -1,0 +1,72 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// setup.ts also loads the API module; reload it with the demo config mocked.
+vi.hoisted(() => { vi.resetModules(); });
+vi.mock('../src/config', async (original) => ({
+  ...await original<typeof import('../src/config')>(),
+  isDemo: true,
+}));
+
+import App from '../src/App';
+import { WorkspaceAccess } from '../src/components/WorkspaceAccess';
+import { api, setWorkspaceToken } from '../src/services/api';
+
+beforeEach(() => { vi.stubGlobal('fetch', vi.fn()); });
+
+function renderDemo() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
+  return userEvent.setup();
+}
+
+describe('GitHub Pages static demo', () => {
+  it('declares the backend unavailable and never mounts workspace queries or forms', async () => {
+    renderDemo();
+    expect(screen.getByRole('note', { name: 'Demo limitations' })).toHaveTextContent('Backend is not deployed');
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.queryByText('Connected', { exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Workspace access' })).not.toBeInTheDocument();
+    expect(document.querySelector('input, textarea, form')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps every navigation destination readable with mutations and credentials disabled', async () => {
+    const user = renderDemo();
+    const destinations = ['Providers', 'Models', 'Benchmark Lab', 'Model DNA', 'Experiment history',
+      'Intelligence surfaces', 'Persian Benchmark', 'Response Diff', 'Blind Arena', 'AI Autopsy',
+      'Cost Optimizer', 'Regression Monitor', 'Community', 'Settings'];
+    for (const name of destinations) {
+      await user.click(within(screen.getByRole('complementary')).getByRole('button', { name, exact: true }));
+      expect(screen.getByRole('heading', { name, exact: true })).toBeInTheDocument();
+      expect(screen.getByRole('note', { name: 'Demo limitations' })).toBeInTheDocument();
+      expect(document.querySelector('input, textarea, form')).toBeNull();
+    }
+    await user.click(screen.getByRole('button', { name: 'Providers', exact: true }));
+    expect(screen.getByRole('button', { name: 'Add provider' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Benchmark Lab', exact: true }));
+    expect(screen.getByRole('button', { name: 'Run experiment' })).toBeDisabled();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('rejects every API method before fetch, even with an attempted workspace token', async () => {
+    setWorkspaceToken('test-demo-token');
+    const calls = [() => api.overview(), () => api.providers(), () => api.models(), () => api.suites(), () => api.experiments(),
+      () => api.experiment('example'), () => api.dna(1), () => api.createProvider({}), () => api.testProvider(1),
+      () => api.createModel({}), () => api.createSuite({}), () => api.createExperiment({}), () => api.cancel('example')];
+    for (const call of calls) await expect(call()).rejects.toMatchObject({ status: 503, message: expect.stringContaining('Backend is not deployed') });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('defensively refuses to show the access form when mounted directly', () => {
+    const client = new QueryClient();
+    render(<QueryClientProvider client={client}><WorkspaceAccess onDone={vi.fn()}/></QueryClientProvider>);
+    expect(screen.queryByLabelText('Workspace token')).not.toBeInTheDocument();
+    expect(screen.getByText(/Do not enter tokens or provider keys/)).toBeInTheDocument();
+  });
+});

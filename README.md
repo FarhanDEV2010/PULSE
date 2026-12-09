@@ -21,6 +21,22 @@ PULSE is an open-source, single-workspace platform for measuring **observable mo
 
 The API implementations are not claims of provider compatibility, statistical validity, or finished product scope. See [feature boundaries](docs/FEATURES.md) and [measurement methodology](docs/METHODOLOGY.md).
 
+## Frontend-only GitHub Pages demo
+
+The Pages target is a **static interface preview**, not a deployed PULSE backend. It displays a permanent backend-not-deployed notice, no real or simulated measurements, no credential forms, and disabled server actions. The API client also refuses requests in this build. Local and Compose builds retain their existing backend-connected behavior.
+
+From `frontend/`:
+
+```sh
+npm ci --no-audit --no-fund
+npm test
+npm run build:pages
+npm run check:pages
+npm run preview:pages
+```
+
+Open the `/PULSE/` path on the preview server. The Pages build ignores `.env` files and does not expose `VITE_*` variables. It makes no external font or API requests. Do not enter workspace tokens or provider keys on a public static site. See [Pages deployment and testing](docs/PAGES.md) and the [pre-publication review](docs/PUBLICATION_AUDIT.md).
+
 ## Run locally
 
 Requirements: **Python 3.12+**, **Node.js 22 LTS** and npm. SQLite and in-process execution need no additional services. Commands below start in the repository root. On PowerShell use `npm.cmd` if script execution policy blocks `npm.ps1`.

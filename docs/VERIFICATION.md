@@ -9,8 +9,10 @@ Commands were run from the repository root unless a working directory is shown. 
 | Check | Result | What it proves |
 | --- | --- | --- |
 | `cd backend; python -m pytest -q` | **48 passed, 1 Starlette/httpx deprecation warning** | Backend API, provider/evaluation/intelligence, CLI transport, deployment-helper and migration-safety tests; provider HTTP is mocked |
-| `cd frontend; npm test` | **3 files, 14 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, empty/error/placeholder UI behavior in jsdom |
+| `cd frontend; npm test` | **5 files, 20 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, empty/error/placeholder UI and Pages safety in jsdom; build configuration in Node |
 | `cd frontend; npm run build` | **passed** | TypeScript build and Vite production bundle; no empty manual-chunk warning in the latest build |
+| `cd frontend; npm run build:pages; npm run check:pages` | **passed** | Explicit static demo build, `/PULSE/` asset references, expected artifact files and no high-confidence credential patterns |
+| `cd frontend; npm run test:e2e` (installed Chrome) | **1 passed** | Real-browser static preview: all navigation, reload/mobile, disabled actions, empty storage, no API/external requests or page errors |
 | `python scripts/check_migrations.py` | **passed** | Disposable SQLite upgrade/current/check/downgrade/base/re-upgrade/check plus production-mode token-gate, failure-evidence and API startup smoke |
 | `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy and CI-file assertions |
 | `python -m pip wheel --no-deps --wheel-dir <temporary> ./backend ./cli` | **passed** | Isolated PEP 517 wheel build for both Python packages |
@@ -31,7 +33,11 @@ The local host has no `docker`, `psql`, `postgres`, or `redis-server` executable
 - Redis 7 worker startup, queue behavior, persistence or crash behavior;
 - actual provider connection/generation, billing, network TLS or remote deployment.
 
-The Compose and CI files contain checks for those environments, but the workflow has not run remotely in this verification record. Static validation must not be reported as a container runtime result.
+The CI workflow at commit `756dae7` did run remotely: [run 48300588956](https://github.com/FarhanDEV2010/PULSE/actions/runs/48300588956) completed successfully for both Python versions, frontend, PostgreSQL migrations and disposable Compose/proxy smoke. This is remote CI evidence, not a local Docker result or a production backend deployment. It does not certify Redis crash recovery or live providers.
+
+## Static Pages preview preparation
+
+The Pages target adds an explicit no-backend build under `/PULSE/`; see [PAGES.md](PAGES.md). Local validation includes unit tests, both build targets, artifact checks and a real Chrome/Playwright navigation/reload/mobile/no-API smoke. Publication requires separate confirmation from the real Pages deployment, not these preparation checks. The [pre-publication credential review](PUBLICATION_AUDIT.md) records scope and limitations.
 
 ## Migration safety evidence
 

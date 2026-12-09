@@ -1,15 +1,19 @@
 import type { DNA, Experiment, Model, Overview, Provider, Suite } from '../types/api';
+import { DEMO_NOTICE, isDemo } from '../config';
 
 const base = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 // Deliberately memory-only: never persist workspace tokens or embed them in Vite builds.
 let workspaceToken = '';
-export function setWorkspaceToken(token: string): void { workspaceToken = token.trim(); }
+export function setWorkspaceToken(token: string): void { workspaceToken = isDemo ? '' : token.trim(); }
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); this.name = 'ApiError'; }
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  // Defense in depth: even an accidentally mounted full-workspace component
+  // cannot contact a backend or send credentials from the public static demo.
+  if (isDemo) throw new ApiError(DEMO_NOTICE, 503);
   const headers = new Headers(options?.headers);
   headers.set('Content-Type', 'application/json');
   if (workspaceToken) headers.set('X-Pulse-Admin-Token', workspaceToken);

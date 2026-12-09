@@ -4,6 +4,8 @@ import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, Check, ChevronRigh
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from './services/api';
 import { WorkspaceAccess } from './components/WorkspaceAccess';
+import { DemoPage } from './components/DemoPage';
+import { DEMO_NOTICE, isDemo } from './config';
 import type { DNA, Experiment, Model, Provider, Suite } from './types/api';
 
 type View = 'overview'|'providers'|'models'|'benchmarks'|'dna'|'experiments'|'advanced';
@@ -31,8 +33,10 @@ function App() {
   return <div className="app-shell">
     <Sidebar active={view} onNavigate={go} mobileOpen={mobileOpen} onClose={()=>setMobileOpen(false)} />
     <main className="main-shell">
-      <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button><div className="crumb"><span>Workspace</span><ChevronRight size={14}/><strong>{advancedName || nav.find(item=>item.id===view)?.label}</strong></div><div className="topbar-actions"><button className="text-button" onClick={()=>setAccessOpen(true)}>Workspace access</button><span className="live-dot"><i/> Local workspace</span><button className="icon-button" aria-label="Settings" onClick={()=>go('advanced','Settings')}><Settings2 size={18}/></button><div className="avatar">P</div></div></header>
+      <header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button><div className="crumb"><span>{isDemo ? 'Demo' : 'Workspace'}</span><ChevronRight size={14}/><strong>{advancedName || nav.find(item=>item.id===view)?.label}</strong></div><div className="topbar-actions">{!isDemo&&<button className="text-button" onClick={()=>setAccessOpen(true)}>Workspace access</button>}<span className={cn('live-dot',isDemo&&'demo-status')}><i/> {isDemo ? 'Static preview' : 'Local workspace'}</span><button className="icon-button" aria-label="Settings" onClick={()=>go('advanced','Settings')}><Settings2 size={18}/></button><div className="avatar">P</div></div></header>
       <div className="page-wrap">
+        {isDemo&&<div className="notice-box warning demo-notice" role="note" aria-label="Demo limitations"><AlertTriangle size={20}/><div><b>Frontend preview — Backend not deployed</b><p>{DEMO_NOTICE} Do not enter API keys or workspace tokens here.</p></div></div>}
+        {isDemo ? <DemoPage view={view} title={advancedName || nav.find(item=>item.id===view)?.label || 'Overview'} onNavigate={go}/> : <>
         {view==='overview' && <OverviewPage onNavigate={go}/>}
         {view==='providers' && <ProvidersPage/>}
         {view==='models' && <ModelsPage/>}
@@ -40,17 +44,18 @@ function App() {
         {view==='dna' && <DnaPage/>}
         {view==='experiments' && <ExperimentsPage/>}
         {view==='advanced' && <AdvancedPage name={advancedName}/>}
+        </>}
       </div>
     </main>
-    {accessOpen&&<Modal title="Workspace access" onClose={()=>setAccessOpen(false)}><WorkspaceAccess onDone={()=>setAccessOpen(false)}/></Modal>}
+    {!isDemo&&accessOpen&&<Modal title="Workspace access" onClose={()=>setAccessOpen(false)}><WorkspaceAccess onDone={()=>setAccessOpen(false)}/></Modal>}
   </div>;
 }
 
 function Sidebar({active,onNavigate,mobileOpen,onClose}:{active:View;onNavigate:(view:View,name?:string)=>void;mobileOpen:boolean;onClose:()=>void}) {
  return <><aside className={cn('sidebar',mobileOpen&&'open')}><div className="brand"><div className="brand-mark"><span/></div><div><b>PULSE</b><small>MODEL INTELLIGENCE</small></div><button className="icon-button close-mobile" onClick={onClose}><X size={18}/></button></div><div className="sidebar-rule"/>
-  {['Workspace','Evaluate','Explore'].map(group=><div className="nav-group" key={group}><span className="nav-label">{group}</span>{nav.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} className={cn('nav-item',active===item.id&&'active')} onClick={()=>onNavigate(item.id)}><Icon size={17}/><span>{item.label}</span>{item.id==='experiments'&&<span className="nav-count">↗</span>}</button>})}</div>)}
+  {['Workspace','Evaluate','Explore'].map(group=><div className="nav-group" key={group}><span className="nav-label">{group}</span>{nav.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} className={cn('nav-item',active===item.id&&'active')} onClick={()=>onNavigate(item.id)}><Icon size={17}/><span>{item.label}</span>{item.id==='experiments'&&<span className="nav-count" aria-hidden="true">↗</span>}</button>})}</div>)}
   <div className="nav-group"><span className="nav-label">Intelligence</span>{advanced.map(name=><button key={name} className="nav-item" onClick={()=>onNavigate('advanced',name)}><Sparkles size={15}/><span>{name}</span></button>)}</div>
-  <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={16}/><span><b>Local & encrypted</b><small>Stored keys are never returned.</small></span></div><div className="version">PULSE <span>v0.1.0</span></div></div>
+   <div className="sidebar-bottom"><div className="secure-note"><ShieldCheck size={16}/><span><b>{isDemo ? 'Static demo · no backend' : 'Local & encrypted'}</b><small>{isDemo ? 'No keys collected or data stored.' : 'Stored keys are never returned.'}</small></span></div><div className="version">PULSE <span>v0.1.0</span></div></div>
  </aside>{mobileOpen&&<button className="sidebar-scrim" onClick={onClose} aria-label="Close navigation"/>}</>;
 }
 

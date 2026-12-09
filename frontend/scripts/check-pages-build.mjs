@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const credentialPatterns = [
+  /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----/,
+  /\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-(?:proj-)?[A-Za-z0-9_-]{20,})\b/,
+];
+let files = 0;
+function check(directory) {
+  for (const name of readdirSync(directory)) {
+    const path = join(directory, name);
+    const stat = lstatSync(path);
+    assert(!stat.isSymbolicLink(), 'Symlinks must not be deployed');
+    if (stat.isDirectory()) { check(path); continue; }
+    assert(['.html', '.js', '.css'].includes(extname(path)), `Unexpected public artifact file: ${relative(root, path)}`);
+    const text = readFileSync(path, 'utf8');
+    assert(!credentialPatterns.some(pattern => pattern.test(text)), `Potential credential in ${relative(root, path)} (value withheld)`);
+    assert(!text.includes('sourceMappingURL='), 'Public sourcemaps are disabled');
+    files++;
+  }
+}
+check(root);
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+const assets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+assert(assets.length >= 2, 'Expected generated script and CSS assets');
+for (const asset of assets) {
+  assert(asset.startsWith('/PULSE/assets/'), 'Asset must use /PULSE/ project base');
+  assert(lstatSync(join(root, asset.slice('/PULSE/'.length))).isFile(), 'Referenced asset is missing');
+}
+console.log(`Validated ${files} public files: /PULSE/ assets, no unexpected files, sourcemaps, or high-confidence credential patterns.`);

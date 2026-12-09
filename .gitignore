@@ -45,3 +45,5 @@ coverage/
 Thumbs.db
 *.log
 artifacts/
+playwright-report/
+test-results/

@@ -1,0 +1,47 @@
+# Frontend-only GitHub Pages
+
+## Two separate build targets
+
+- `npm run build` keeps base `/` and the normal API-enabled local/Compose workspace.
+- `npm run build:pages` uses Vite mode `pages`, base `/PULSE/`, no `.env` loading, no exposed `VITE_*` variables, and no sourcemaps.
+- `npm run preview:pages` serves the built demo locally. Open `/PULSE/`, not a fabricated backend endpoint.
+
+React renders the existing shell and a separate static preview surface in Pages mode. Navigation uses component state, not history-based routes; refreshing the project URL returns to Overview. No SPA fallback or custom backend is needed. No model results, connected database status or provider catalogs are invented.
+
+The demo does not mount workspace API queries or mutation forms. All API methods defensively reject before `fetch`; attempted workspace tokens are discarded, and the access component refuses to show its form. Provider keys and workspace tokens must never be embedded or entered here. No data is saved. Fonts use the CSS fallback stacks without third-party font requests.
+
+## Repository visibility and costs
+
+GitHub Free requires a public source repository for Pages. After an authorized pre-publication review, this repository was made public; neither a subscription nor an Actions budget was changed. Source code, commit metadata and compiled frontend assets are public. Pages is not an authenticated workspace and does not host the Python API, worker, database, Redis, or inference providers.
+
+Use only standard public-repository Linux runners. No custom domain, larger runner, hosted database, or paid service is provisioned by this workflow. Never adjust spending controls to work around a failed run.
+
+## Deployment workflow
+
+`.github/workflows/pages.yml` runs for frontend/workflow changes pushed to `main`, or a manual dispatch. It:
+
+1. Checks that Pages is already enabled through `actions/configure-pages`.
+2. Installs lockfile dependencies and runs unit tests.
+3. Builds the explicit static demo and tests the built `/PULSE/` site in Chromium.
+4. Validates `dist/` contains only expected HTML/CSS/JavaScript and correct asset paths.
+5. Uploads **only `frontend/dist`**, not the repository, `.env`, backend files, or databases; artifact retention is one day.
+6. Deploys through `actions/deploy-pages` only after build/tests pass, with `pages: write`, `id-token: write` and the `github-pages` environment.
+7. Opens the real public site without authentication and repeats the browser checks.
+
+Only the deploy job gets Pages write/OIDC permissions; repository credentials are not persisted by checkout. The workflow uses GitHub's automatically scoped token, not a repository secret or a personal token in the build. Configure Pages through the API with `build_type: workflow` (the Settings source is **GitHub Actions**). Any future return to a private repository may remove Pages availability on the current plan.
+
+## Verification
+
+From `frontend/`:
+
+```sh
+npm test
+npm run build:pages
+npm run check:pages
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser test checks every sidebar destination, disabled provider/experiment actions, no credential inputs, correct project asset paths, reload, mobile navigation, empty browser storage, no JavaScript errors/HTTP failures and no external/API requests. To check an already published site instead of starting the local preview, set the **non-secret** `PULSE_PAGES_TEST_URL` process variable to the confirmed deployed URL and run `npm run test:e2e`. `PULSE_PLAYWRIGHT_CHANNEL=chrome` can use an already installed Chrome for local tests.
+
+Passing unit tests or a local preview is not a deployment result. Only a successful real Pages workflow/deployment and unauthenticated HTTP/browser checks establish publication. Live backend/provider behavior is outside this demo's scope.

@@ -20,6 +20,8 @@ The browser **must submit** a provider key when an operator adds it; it uses a p
 
 ## Network and outbound requests
 
+The GitHub Pages target is a separate public **frontend-only demo**, not an API deployment. It ignores `.env`/`VITE_*` build inputs, refuses API transport, does not render credential forms and does not save workspace data. Local/Compose builds still use the backend security model below. Public source/compiled assets are downloadable; never add a secret to either. See [PAGES.md](PAGES.md).
+
 Compose exposes frontend HTTP only on `127.0.0.1`; PostgreSQL, Redis, API and worker publish no host ports. Provider HTTP clients, frontend requests and CLI refuse redirects to avoid forwarding credentials to a redirect destination. Redirect refusal is **not** a full outbound/SSRF policy.
 
 Provider URLs accept HTTP(S) with no userinfo/query/fragment. Private/loopback destinations and DNS resolution are **not filtered**, intentionally allowing local gateways. A token holder can target internal networks from API/worker. For any untrusted operator, impose an endpoint allowlist, DNS/egress filtering, metadata-service restrictions and a stronger authorization boundary before use. This is not implemented by CORS or the internal data network.
