@@ -1,0 +1,44 @@
+# PULSE benchmark data
+# The cases in this dataset are human-authored examples, not claims of model performance.
+- name: Persian comprehension — explicit fact
+  category: persian_comprehension
+  language: fa
+  prompt: "متن زیر را بخوان و نام شهری را که در آن باران می‌بارد بنویس: «امروز در شیراز باران می‌بارد و در تبریز هوا آفتابی است.»"
+  expected_answer: "شیراز"
+  evaluation_method: contains
+  evaluation_criteria: "Return the city explicitly associated with rain; no external facts required."
+- name: Persian instruction following — JSON
+  category: structured_output
+  language: fa
+  prompt: "فقط یک شیء JSON معتبر با کلیدهای name و count برگردان. مقدار name برابر pulse و مقدار count برابر 3 باشد."
+  expected_answer: '{"name":"pulse","count":3}'
+  evaluation_method: none
+  evaluation_criteria: json
+- name: Persian-to-English translation
+  category: persian_translation
+  language: fa
+  prompt: "این جمله را به انگلیسی ترجمه کن: «اندازه‌گیری دقیق، تصمیم بهتر می‌سازد.»"
+  expected_answer: null
+  evaluation_method: none
+  evaluation_criteria: "Human-verifiable semantic translation; no automatic reference score."
+- name: English-to-Persian translation
+  category: persian_translation
+  language: en
+  prompt: "Translate into natural Persian: 'Reliable measurements support better decisions.'"
+  expected_answer: null
+  evaluation_method: none
+  evaluation_criteria: "Human-verifiable semantic translation; no automatic reference score."
+- name: Persian short summary
+  category: persian_summarization
+  language: fa
+  prompt: "در یک جمله خلاصه کن: «پژوهشگران طی سه ماه، دمای پنج رودخانه را اندازه گرفتند. دما در تابستان افزایش یافت، اما در دو رودخانه کاهش سایه‌ درختان باعث گرم‌شدن بیشتر آب شد.»"
+  expected_answer: null
+  evaluation_method: none
+  evaluation_criteria: "Human review: one concise Persian sentence must preserve the seasonal warming and the two-river shade finding."
+- name: Persian information extraction
+  category: information_extraction
+  language: fa
+  prompt: "از این متن، نام فرد و زمان رویداد را استخراج کن و فقط با JSON پاسخ بده: «مریم نشست را روز سه‌شنبه ساعت ۱۰ برگزار می‌کند.»"
+  expected_answer: null
+  evaluation_method: none
+  evaluation_criteria: json

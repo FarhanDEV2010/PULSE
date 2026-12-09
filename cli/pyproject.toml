@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=75","wheel"]
+build-backend="setuptools.build_meta"
+
+[project]
+name="pulse-cli"
+version="0.1.0"
+description="PULSE AI Model Intelligence command line client"
+requires-python=">=3.12"
+dependencies=["PyYAML>=6,<7"]
+
+[project.scripts]
+pulse="pulse_cli:main"
+
+[tool.setuptools]
+py-modules=["pulse_cli"]

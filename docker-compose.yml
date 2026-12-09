@@ -1,0 +1,145 @@
+name: pulse
+
+# Only these explicit variables reach the server containers; .env is not mounted
+# and is never passed to the frontend image. Production requires both PULSE keys.
+x-pulse-environment: &pulse-environment
+  PULSE_ENVIRONMENT: production
+  PULSE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pulse}:${POSTGRES_PASSWORD:?Run python scripts/setup_env.py or set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pulse}
+  PULSE_REDIS_URL: redis://redis:6379/0
+  PULSE_JOB_BACKEND: redis
+  PULSE_DATA_DIR: /app/data
+  PULSE_ENCRYPTION_KEY: ${PULSE_ENCRYPTION_KEY:?Set a persistent Fernet key before starting Compose}
+  PULSE_ADMIN_TOKEN: ${PULSE_ADMIN_TOKEN:?Set a random workspace access token before starting Compose}
+  PULSE_CORS_ORIGINS: ${PULSE_CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+  PULSE_REQUEST_TIMEOUT_SECONDS: ${PULSE_REQUEST_TIMEOUT_SECONDS:-60}
+  PULSE_MAX_EXPERIMENT_RUNS: ${PULSE_MAX_EXPERIMENT_RUNS:-500}
+  PULSE_RATE_LIMIT_PER_MINUTE: ${PULSE_RATE_LIMIT_PER_MINUTE:-120}
+
+x-backend: &backend
+  image: pulse-backend:local
+  build:
+    context: .
+    dockerfile: docker/backend.Dockerfile
+  environment: *pulse-environment
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - default
+    - data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pulse}
+      POSTGRES_USER: ${POSTGRES_USER:-pulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes', --appendfsync, everysec]
+    volumes:
+      - redis_data:/data
+    networks:
+      - data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # A single one-shot migration job runs before either API or worker starts.
+  migrate:
+    <<: *backend
+    command: [python, -m, alembic, upgrade, head]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 10
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: [python, -m, app.worker]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    # Dependency readiness only, not an execution heartbeat or job-delivery guarantee.
+    healthcheck:
+      test: [CMD, python, -c, "from app.core.config import settings; from app.database.session import engine; from sqlalchemy import text; from redis import Redis; Redis.from_url(settings.redis_url, socket_timeout=3).ping(); c=engine.connect(); c.execute(text('SELECT 1')); c.close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 10
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+  frontend:
+    image: pulse-frontend:local
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    ports:
+      - 127.0.0.1:${PULSE_HTTP_PORT:-8080}:8080
+    depends_on:
+      backend:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/health]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  default:
+  data:
+    internal: true

@@ -1,0 +1,53 @@
+# Verification record
+
+This file records checks actually run in the current development environment. A passing local check is not a claim of a production deployment, live-provider certification, security audit, or remote CI success.
+
+## Passed locally
+
+Commands were run from the repository root unless a working directory is shown. The Python environment was the repository `.venv` and the frontend used the installed lockfile dependencies.
+
+| Check | Result | What it proves |
+| --- | --- | --- |
+| `cd backend; python -m pytest -q` | **48 passed, 1 Starlette/httpx deprecation warning** | Backend API, provider/evaluation/intelligence, CLI transport, deployment-helper and migration-safety tests; provider HTTP is mocked |
+| `cd frontend; npm test` | **3 files, 14 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, empty/error/placeholder UI behavior in jsdom |
+| `cd frontend; npm run build` | **passed** | TypeScript build and Vite production bundle; no empty manual-chunk warning in the latest build |
+| `python scripts/check_migrations.py` | **passed** | Disposable SQLite upgrade/current/check/downgrade/base/re-upgrade/check plus production-mode token-gate, failure-evidence and API startup smoke |
+| `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy and CI-file assertions |
+| `python -m pip wheel --no-deps --wheel-dir <temporary> ./backend ./cli` | **passed** | Isolated PEP 517 wheel build for both Python packages |
+| `python cli/pulse_cli.py --help` | **passed** | CLI argument parser and entry module load |
+| `python scripts/adopt_sqlite.py --source backend/data/pulse.db --output <new temporary file>` | **passed** | Existing developer SQLite schema recognized as reviewed revision `8424aef12301`, copied/upgraded into a new file; original source hash remained unchanged |
+| Documentation-link scan | **passed** | Local Markdown links resolve to files in this checkout |
+
+The backend test command reports the existing FastAPI/Starlette compatibility warning about `httpx`; it is not a product test failure. The test suite does not make paid or live-provider requests.
+
+## Checks not available here
+
+The local host has no `docker`, `psql`, `postgres`, or `redis-server` executable. Therefore these were **not** run locally:
+
+- `docker compose config --quiet` with the local Docker CLI;
+- backend/frontend image builds;
+- Compose startup/readiness and Nginx proxy smoke;
+- PostgreSQL 16 migration round trip against a real PostgreSQL server;
+- Redis 7 worker startup, queue behavior, persistence or crash behavior;
+- actual provider connection/generation, billing, network TLS or remote deployment.
+
+The Compose and CI files contain checks for those environments, but the workflow has not run remotely in this verification record. Static validation must not be reported as a container runtime result.
+
+## Migration safety evidence
+
+The developer database was inspected read-only before adding the adoption helper. It contained the expected tables, an empty `alembic_version`, no provider/model/experiment/run records at that time, and the old 20-character failure-confidence column. The original file was never pointed at destructive migration round trips.
+
+The adoption tests additionally cover:
+
+- non-empty provider, benchmark, model, experiment, run and failure-evidence records;
+- both the initial schema and the blind-arena schema;
+- empty `alembic_version` adoption and upgrade to current head;
+- preservation of ciphertext/Unicode/data digests;
+- unknown schema, output overwrite, source=output, revision/schema disagreement, DDL differences and trigger refusal;
+- existing key reuse, ambiguous-key refusal, invalid-key refusal and no-secret-output behavior.
+
+Adoption is a copy-only SQLite procedure. It is not a PostgreSQL import, automatic backup, key rotation, or repair tool. A refusal means preserve the source and perform manual review; do not work around it with `stamp head`.
+
+## Scope of the evidence
+
+The verified runnable core is provider/model configuration, authored cases, asynchronous experiment execution, persisted run evidence, deterministic checks, DNA, selected analysis APIs, exports and guarded deployment configuration. The browser still presents explicit incomplete notices for most advanced analysis navigation. The limitations in [FEATURES.md](FEATURES.md), [METHODOLOGY.md](METHODOLOGY.md), [SECURITY.md](SECURITY.md) and [ARCHITECTURE.md](ARCHITECTURE.md) are part of the result, not omitted work.

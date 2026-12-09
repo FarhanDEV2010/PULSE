@@ -1,0 +1,47 @@
+# Secrets and local data
+.env
+.env.*
+!.env.example
+**/.secret_key
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+/data/
+/backend/data/
+backups/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript / build artifacts
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+/frontend/vite.config.js
+/frontend/vite.config.d.ts
+/frontend/vitest.config.js
+/frontend/vitest.config.d.ts
+
+# Local tools and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+artifacts/
