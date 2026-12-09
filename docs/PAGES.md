@@ -2,7 +2,9 @@
 
 ## Verified publication
 
-The live demo is **https://farhandev2010.github.io/PULSE/**. Frontend commit `44eaaf56eb10765c20827bfb8a60dacc4728287a` was published through [Pages run 48324149888](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149888): build, deploy, and unauthenticated live-site browser verification all succeeded. A second real Chrome check from the development host also passed. The public index and all three generated asset URLs returned HTTP 200; fetched asset hashes matched the tested local build. This verifies a static demo, not backend deployment.
+The live demo is **https://farhandev2010.github.io/PULSE/**. The observatory redesign at frontend commit `fa688278693e25c8528f09706ae1df4720a26518` was published through [Pages run 48363711578](https://github.com/FarhanDEV2010/PULSE/actions/runs/48363711578): **build, deploy, and unauthenticated live-site browser verification all succeeded**. All five jobs in [CI run 48363711506](https://github.com/FarhanDEV2010/PULSE/actions/runs/48363711506) also succeeded, including the normal frontend build and disposable Compose/proxy smoke.
+
+A second real Chrome check from the development host passed **all 5 browser tests against the public URL**. All six public files (index, three CSS/JS assets, the local font and its license) returned HTTP 200; their SHA-256 hashes and the uploaded Pages artifact matched the tested local build. The new Actions logs and uploaded static files were scanned with redaction and known-credential comparisons, with no findings. This verifies a static demo, not backend deployment. The earlier frontend release at `44eaaf5` remains recorded in [VERIFICATION.md](VERIFICATION.md).
 
 ## Two separate build targets
 

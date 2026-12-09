@@ -66,7 +66,19 @@ The redesigned frontend was checked locally after implementation:
 - Manual agent-browser local-workspace smoke used a **disposable temporary SQLite database**, a throwaway workspace token, and a mocked provider transport that rejects external HTTP. Workspace access → provider save/test → model registration → suite authoring → experiment creation → persisted history/detail → measured DNA all worked. This is integration-test evidence, not live-provider certification; its fixture data is never part of the static build.
 - Production dependency audit reported **0 vulnerabilities**. The original two developer SQLite files and encryption-key file retained their previously recorded SHA-256 hashes.
 
-The existing Pages/CI publication record above refers to the earlier frontend revision. Successful local redesign tests alone do not establish publication of the redesign.
+Frontend commit **`fa688278693e25c8528f09706ae1df4720a26518`** was then pushed and its actual publication checked:
+
+| Remote or public redesign check | Observed result |
+| --- | --- |
+| [Pages run 48363711578](https://github.com/FarhanDEV2010/PULSE/actions/runs/48363711578) | **build, deploy, verify: all successful**, including all five browser tests in Chromium before and after deployment |
+| [CI run 48363711506](https://github.com/FarhanDEV2010/PULSE/actions/runs/48363711506) | **all five jobs successful**: Python 3.12/3.13, frontend, real PostgreSQL migrations and disposable Compose/proxy smoke |
+| [Public demo](https://farhandev2010.github.io/PULSE/) from the development host without authentication | **5 Chrome/Playwright tests passed**, including dark/light accessibility, keyboard/dialog controls, mobile reflow and no-backend/no-storage assertions |
+| All six public files and the actual uploaded Pages artifact | **HTTP 200** and **SHA-256 match** to the locally verified Pages build for every HTML/CSS/JS/font/license file |
+| New Actions logs and uploaded static files | **97 log files plus 6 artifact files scanned**, no redacted Gitleaks findings or exact known-credential matches |
+| Post-redesign complete Git-history scan | **5 commits scanned, no findings** |
+| Original local database and encryption-key files | **all three private baseline hashes unchanged** |
+
+This redesign publication did not create a backend deployment, make live-provider requests or change any budget/spending controls. Subsequent documentation-only commits do not change the deployed frontend revision.
 
 ## Migration safety evidence
 
