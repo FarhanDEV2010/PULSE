@@ -98,3 +98,18 @@ Adoption is a copy-only SQLite procedure. It is not a PostgreSQL import, automat
 ## Scope of the evidence
 
 The verified runnable core is provider/model configuration, authored cases, asynchronous experiment execution, persisted run evidence, deterministic checks, DNA, selected analysis APIs, exports and guarded deployment configuration. The browser now presents distinct evidence-bound methodology guides for the advanced Intelligence destinations; those guides do not replace the connected analysis clients still to be built. The limitations in [FEATURES.md](FEATURES.md), [METHODOLOGY.md](METHODOLOGY.md), [SECURITY.md](SECURITY.md) and [ARCHITECTURE.md](ARCHITECTURE.md) are part of the result, not omitted work.
+## Intelligence workbench differentiation release
+
+Frontend commit **`baec533c5eb9a86729ac64f7e45f031695c41e6e`** replaced the repeated advanced-surface fallback with seven distinct evidence-bound guides in both Pages and Local targets. The guides are interactive methodology surfaces, not connected analysis clients: they do not fetch runs, call analysis APIs, manufacture results, collect credentials, or persist visitor choices.
+
+| Check | Observed result |
+| --- | --- |
+| Local `npm test` | **46 tests passed across 6 files** |
+| Local `npm run build:pages` and `npm run check:pages` | **passed**; 6 expected public files and no credential-pattern findings |
+| Local Chrome/Playwright | **8 passed**; seven workbenches, workflow controls, accessibility, themes, 320–1440 px reflow and no-request/no-storage checks |
+| Pages workflow [48388920971](https://github.com/FarhanDEV2010/PULSE/actions/runs/48388920971) | **build, deploy and public verify successful**; all three jobs successful |
+| CI workflow [48388920754](https://github.com/FarhanDEV2010/PULSE/actions/runs/48388920754) | **all five jobs successful** |
+| Chrome/Playwright against the public URL | **8 passed**; no API/external requests, console errors, failed responses or overflow findings |
+| Public artifact comparison | **6/6 files HTTP 200**, with SHA-256 matching the local Pages build |
+
+The live demo is [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/). This release changes the frontend presentation and verification coverage only; it does not deploy a backend, make provider requests, or change cost/budget controls.
