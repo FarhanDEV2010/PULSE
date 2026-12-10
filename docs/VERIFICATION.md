@@ -1,6 +1,6 @@
 # Verification record
 
-This file records checks actually run in the current development environment. A passing local check is not a claim of a production deployment, live-provider certification, security audit, or remote CI success.
+This file records checks actually run locally and in explicitly identified remote workflows/public deployments. A passing local check is not a claim of a production deployment, live-provider certification, security audit or remote CI success. For the completed release, see [verified publication after CI corrections](#verified-publication-after-ci-corrections); earlier checkpoints and failures remain below.
 
 ## Passed locally
 
@@ -15,7 +15,7 @@ Commands were run from the repository root unless a working directory is shown. 
 | `cd frontend; npm run test:e2e` (installed Chrome) | **13 passed** | All Pages destinations in English/Persian, seven distinct guides, bilingual introduction/links and support invitations, no-backend boundary, RTL keyboard/focus, both-theme axe, reflow, continuous pulse and light DNA |
 | `cd frontend; npm run test:e2e:local` (installed Chrome) | **7 passed** | Separate Local-target suite with intercepted test-only API fixtures: memory-only access, bilingual missing/wrong-token recovery including reload, core create/catalog/explicit-launch/history/DNA workflow, visible save/detail errors and retry, connected analysis, single blind vote/reveal, missing-cost/filter behavior, populated/empty/error states, both languages/themes, axe and 320/390/768/1440 px reflow; no real backend/provider requests |
 | `python scripts/check_migrations.py` | **passed** | Disposable SQLite upgrade/current/check/downgrade/base/re-upgrade/check plus production-mode token-gate, failure-evidence and API startup smoke |
-| `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy and CI-file assertions |
+| `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy, CI jobs and CI/Pages browser-image pins |
 | `python -m pip wheel --no-deps --wheel-dir <temporary> ./backend ./cli` | **passed** | Isolated PEP 517 wheel build for both Python packages |
 | `python cli/pulse_cli.py --help` | **passed** | CLI argument parser and entry module load |
 | `python scripts/adopt_sqlite.py --source backend/data/pulse.db --output <new temporary file>` | **passed** | Existing developer SQLite schema recognized as reviewed revision `8424aef12301`, copied/upgraded into a new file; original source hash remained unchanged |
@@ -36,7 +36,7 @@ The local host has no `docker`, `psql`, `postgres`, or `redis-server` executable
 
 A later, explicitly approved short diagnostic did contact one configured gateway from the Local workspace; its limited evidence is recorded [below](#operator-approved-local-provider-diagnostic), separately from the mocked automated suites.
 
-The CI workflow at commit `756dae7` did run remotely: [run 48300588956](https://github.com/FarhanDEV2010/PULSE/actions/runs/48300588956) completed successfully for both Python versions, frontend, PostgreSQL migrations and disposable Compose/proxy smoke. This is remote CI evidence, not a local Docker result or a production backend deployment. It does not certify Redis crash recovery or live providers.
+The CI workflow at commit `756dae7` did run remotely: [run 48300588956](https://github.com/FarhanDEV2010/PULSE/actions/runs/48300588956) completed successfully for both Python versions, frontend, PostgreSQL migrations and disposable Compose/proxy smoke. This is remote CI evidence, not a local Docker result or a production backend deployment. It does not certify Redis crash recovery or live providers. The [current release record](#verified-publication-after-ci-corrections) includes separately completed current-revision CI and Pages checks.
 
 ## Static Pages preview preparation
 
@@ -253,9 +253,29 @@ The corrected font/reload test passed on its own and in a fresh **13/13 Pages br
 
 The font-test correction was published as **`097a2b92934604eb5154c2fd754e869b9aa27563`**. [CI run 48617283614](https://github.com/FarhanDEV2010/PULSE/actions/runs/48617283614) passed **all five jobs**. [Pages run 48617283745](https://github.com/FarhanDEV2010/PULSE/actions/runs/48617283745) passed build, all **13 preview tests** and deployment, but its public verify job **did not reach the tests**: its `ubuntu-latest` runner used **Ubuntu 26.04**, and Playwright's dependency installation failed because several required font packages had no available candidate. This is recorded as an infrastructure/setup failure, not a passed public-browser check or an application regression.
 
-All **9 public files** for `097a2b9` returned HTTP 200 and matched the tested local build and actual uploaded artifact byte-for-byte. Its **97 completed log files / 7,303 lines**, artifact and public files passed redacted Gitleaks and exact-known-private-value comparisons with **0 findings**. Earlier attempts at the separate `32e0e0d` output audit stopped on development-host connection resets and were not claimed as completed audits.
+All **9 public files** for `097a2b9` returned HTTP 200 and matched the tested local build and actual uploaded artifact byte-for-byte. Its **97 completed log files / 7,303 lines**, artifact and public files passed redacted Gitleaks and exact-known-private-value comparisons with **0 findings**. Earlier attempts at the separate `32e0e0d` output audit stopped on development-host connection resets and were not claimed as completed audits. A later completed audit scanned **98 logs / 8,045 lines** for that revision and confirmed **9/9 uploaded/local/public files matched**, with **0 findings**; its static bytes are unchanged by the subsequent test/runner-only revisions.
 
-CI's frontend and Pages' build/verify browser jobs now explicitly select **`ubuntu-24.04`**, leaving backend/container job selection, browser assertions, zero retries, timeouts and permissions unchanged. `scripts/validate_deployment.py` checks all three browser-job image pins and passed locally. No browser setup failure is suppressed and no provider/paid service is involved. Final workflow and public-browser/artifact results follow separately after completion.
+CI's frontend and Pages' build/verify browser jobs now explicitly select **`ubuntu-24.04`**, leaving backend/container job selection, browser assertions, zero retries, timeouts and permissions unchanged. `scripts/validate_deployment.py` checks all three browser-job image pins and passed locally. No browser setup failure is suppressed and no provider/paid service is involved. At this correction checkpoint, the final workflow and public-browser/artifact results were still pending; the observed results follow separately below.
+
+### Verified publication after CI corrections
+
+Release source **`44956a835f740851c0fca729edc6ad0242bc25f5`** was pushed to `main` and completed its release checks:
+
+| Check for `44956a8` | Observed result |
+| --- | --- |
+| [CI run 48618846011](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846011) | **All five jobs successful**: Python 3.12/3.13, frontend including **80 unit tests and 7/7 Local browser tests**, real PostgreSQL migrations and disposable Compose/proxy smoke |
+| [Pages run 48618846174](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846174) | **Build, deploy and public verify all successful**; all **13 Pages browser tests** passed in Linux Chromium both before and after deployment |
+| Actual uploaded Pages artifact and unauthenticated public files | **9/9 files HTTP 200** and byte-for-byte/SHA-256 match to the tested local Pages build; workflow source and HTTPS enforcement confirmed |
+| Completed workflow logs, artifact and public files | **99 log files / 7,837 lines** plus the downloaded static output scanned with redacted Gitleaks and exact-known-private-value comparisons; **0 findings** |
+| Complete Git history through this release | **14 commits scanned; no Gitleaks findings** |
+| Original private files and saved-evidence workspace | Preservation/known-value checks passed again over **125 candidate public source files + 9 static files**; original database/key hashes and the saved-evidence workspace hash unchanged; private artifacts ignored/untracked |
+| Fresh local backend/migration/deployment checks | **96 backend tests passed** with the existing Starlette/httpx warning; disposable SQLite migration round trip/production-mode token gate/startup and static deployment/image-pin checks passed |
+
+A separate development-host public Chrome attempt passed **9 tests**, with **4 not run** when the unchanged **180-second global timeout** expired; no individual assertion failure was reported. It is an **incomplete host run**, not a 13-test success. All nine public files matched before that attempt. A later host-only attempt invoked the three unchanged files separately with **zero retries and unchanged per-test/global timeouts**: Intelligence passed **3/3**; localization passed **1**, failed **3** at `page.goto` with `net::ERR_TIMED_OUT`, and left **1** unrun at its global deadline. That attempt stopped before the Pages file and its final hash comparison, so it is also **incomplete**, not an aggregated 13-test success. The completed 13-test Linux Chromium public-site run above is separate evidence, not a relabeling of either host attempt. No further repeat-until-green loop or timeout increase was used.
+
+The project's automatic release checks completed at `44956a8`; these documentation-only updates record observed results and clarify the still-incomplete development-host browser attempts without changing that deployed SHA. Original private values remain absent from the reviewed public material. Documentation links and fragment anchors were rechecked before publishing the record.
+
+The successful release retains strict viewport/network assertions, memory-only access and explicit provider/mutation actions. Subsequent documentation-only changes record these observed results; they do not redeploy or change the frontend release SHA. The CI failures and incomplete host attempts above remain part of the history.
 
 This publication exposes only reviewed source/docs/assets and the frontend-only static interface. It does not deploy a backend, collect visitor data, publish the private Local workspace, call providers or change any budget/spending control. Remote Compose/PostgreSQL success is distinct from the Docker-less host's local evidence, and does not certify Redis crash recovery or production operation.
 

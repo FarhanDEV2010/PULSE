@@ -21,3 +21,7 @@ The optional fork-PR-contributor approval policy endpoint returned `422 Validati
 This is a credential-exposure review of the material available at that point, **not** a penetration test, a dependency audit or proof that no unknown secret can exist. Automated pattern scanning can miss unrecognized values. No live credential validation against inference providers was performed. Commit author metadata, source and license are intentionally public after the owner's explicit authorization.
 
 No credential was revoked, removed from history or silently rewritten. A genuine finding must stop publication and be reported by commit/path without its value; revoke/rotate with the owner before considering a separately approved history cleanup. Every new artifact, log and commit still needs review. See [SECURITY.md](SECURITY.md).
+
+## Later source and Pages releases
+
+This document preserves the **original pre-publication** review, not a timeless audit of every revision. Subsequent release-specific history, known-private-value, workflow-log and actual uploaded/public artifact checks are recorded in [VERIFICATION.md](VERIFICATION.md#connected-tools-access-recovery-and-readability-publication), with their exact source SHA, scope and observed results. Private workspaces, keys, raw audit logs and local browser helpers remain ignored and are not publication assets. Successful container startup, static publication and a bounded credential scan are distinct evidence; none certifies production security or unknown-secret absence.

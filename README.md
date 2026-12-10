@@ -72,7 +72,7 @@ The API implementations are not claims of provider compatibility, statistical va
 
 ## Frontend-only GitHub Pages demo
 
-**Published demo:** [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/) — [successful build, deployment and 13-test live-browser verification](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609649750).
+**Published demo:** [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/) — [successful build, deployment and 13-test live-browser verification](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846174) at release source **`44956a8`**.
 
 The Pages target is a **static interface preview**, not a deployed PULSE backend. It displays a permanent backend-not-deployed notice, no real or simulated measurements, no credential forms, and disabled server actions. The API client also refuses requests in this build. Local and Compose builds retain their existing backend-connected behavior.
 
@@ -202,7 +202,7 @@ npm run build
 - Backend tests forbid unmocked provider HTTP. CLI redirect tests use a loopback-only server.
 - Frontend unit tests exercise API routing/errors, memory-only workspace access/cache clearing, connected stored-evidence tools and honest empty/error surfaces in jsdom. The separate `npm run test:e2e:local` suite runs Chrome/Chromium with intercepted test-only API fixtures; it cannot certify a provider or a real backend.
 - Migration checks use a **disposable temporary SQLite database**, including upgrade/check/downgrade/re-upgrade and authenticated production-mode API startup. The PostgreSQL option is destructive and **only** for a disposable test database; never point it at your workspace.
-- Static deployment checks do not build or start containers. All five jobs in the [heading-correction CI run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48614053169) passed, including both Python versions, PostgreSQL migrations, container startup and all 7 Local browser tests. Pages deployment and its public-browser verification are separate results; see the [release record](docs/VERIFICATION.md#narrow-heading-correction-and-public-font-reload-regression).
+- Static deployment checks do not build or start containers. All five jobs in the [release CI run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846011) passed at `44956a8`, including both Python versions, PostgreSQL migrations, container startup and all 7 Local browser tests. The separate [Pages workflow](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846174) passed build/deploy and all 13 public-site browser tests. [Exact results and earlier failures](docs/VERIFICATION.md#verified-publication-after-ci-corrections) remain recorded separately.
 
 The exact local and release-specific remote results are in [VERIFICATION.md](docs/VERIFICATION.md); the [coverage inventory](docs/TEST_COVERAGE.md) maps every implemented surface to its checks. The current local record is **96 backend tests**, **80 frontend unit tests**, **7 Local browser tests** and **13 Pages browser tests**. Local/mocked checks are not provider certification; actual static publication is established separately by the Pages workflow and public artifact checks.
 

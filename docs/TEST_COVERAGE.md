@@ -29,7 +29,7 @@ The route inventory includes capabilities without browser controls: catalog refr
 
 ## Local browser application
 
-The latest publication-preparation frontend unit run passed **80 tests in 8 files**. The separate Local browser run passed **7/7 tests** using installed Chrome and isolated API interception. The browser never contacts a real provider/backend in this suite; unexpected API and off-origin traffic is blocked.
+The latest local frontend unit run passed **80 tests in 8 files**. The separate Local browser run passed **7/7 tests** using installed Chrome and isolated API interception; the release [remote frontend CI job](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846011) also passed all seven in Linux Chromium. The browser never contacts a real provider/backend in this suite; unexpected API and off-origin traffic is blocked.
 
 | Destination / interaction | Covered behavior |
 | --- | --- |
@@ -65,7 +65,7 @@ Automated axe and overflow checks are useful regressions, **not full manual acce
 
 ## Independent Pages build
 
-The final Pages browser run passed **13/13 tests** against the local built preview, after the readability/palette changes. Both normal and Pages TypeScript/Vite builds passed serially; the Pages checker accepted **9 expected public files** with no source maps, unexpected artifacts or high-confidence credential patterns.
+The final local Pages browser run passed **13/13 tests** against the built preview, including the real-font/reload regression. Both normal and Pages TypeScript/Vite builds passed serially; the Pages checker accepted **9 expected public files** with no source maps, unexpected artifacts or high-confidence credential patterns. Release source `44956a8` also passed **13/13 before and after deployment** in the separate [remote Pages run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846174); its actual uploaded/local/public files matched exactly.
 
 `frontend/e2e/pages.spec.ts`, `intelligence.spec.ts` and `localization.spec.ts` cover every destination, distinct methodology tools, bilingual introduction/reopening, command search, tabs, both themes, mobile/RTL focus/reflow and motion. They assert the no-backend/no-credential/no-external-request/no-storage boundary. The unit API tests also refuse every connected-evidence method before `fetch` in Pages mode. No fixture result is shipped as a public observation.
 
@@ -79,9 +79,9 @@ The [verification record](VERIFICATION.md) distinguishes the earlier connected-e
 
 ## Not verified here
 
-- Docker image builds/startup, Compose/Nginx readiness, real PostgreSQL migrations and Redis worker runtime were not checked **locally**: executables/services are unavailable on this host. Correction commit `32e0e0d` passed **all five remote CI jobs** in [run 48614053169](https://github.com/FarhanDEV2010/PULSE/actions/runs/48614053169): Python 3.12/3.13, PostgreSQL migrations, disposable Compose/proxy startup and frontend including **7/7 Local browser tests**. The earlier 320 px heading failure, strict wrapping regression check and separate public font/reload test correction remain in the [release record](VERIFICATION.md#narrow-heading-correction-and-public-font-reload-regression). Startup success does not verify Redis crash recovery.
+- Docker image builds/startup, Compose/Nginx readiness, real PostgreSQL migrations and Redis worker runtime were not checked **locally**: executables/services are unavailable on this host. Release source `44956a8` passed **all five remote CI jobs** in [run 48618846011](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846011): Python 3.12/3.13, PostgreSQL migrations, disposable Compose/proxy startup and frontend including **7/7 Local browser tests**. Earlier failures, strict regressions and the successful separate public-site checks remain in the [release record](VERIFICATION.md#verified-publication-after-ci-corrections). Startup success does not verify Redis crash recovery.
 - Broad live-provider compatibility, billing, endpoint TLS/egress security, independent model identity, statistical significance or quality rankings.
 - Browser engines beyond installed Chrome, real-device touch behavior, a full assistive-technology audit or all possible authored-content lengths.
 - Durability under process/worker crashes, acknowledged queue retry/recovery, production load and multi-user isolation. Those are not implied by the implemented single-workspace features.
 
-No new paid/provider call or automatic retry/fallback was part of the polish checks or subsequent GitHub/Pages publication. Earlier limited operator-approved generation diagnostics are recorded separately in [VERIFICATION.md](VERIFICATION.md). The [Pages workflow](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609649750) published the static source release and passed all 13 browser tests before and after deployment; this remains separate from the Local browser CI failure and its follow-up correction.
+No new paid/provider call or automatic retry/fallback was part of the polish checks or subsequent GitHub/Pages publication. Earlier limited operator-approved generation diagnostics are recorded separately in [VERIFICATION.md](VERIFICATION.md). The final [Pages workflow](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846174) published release source `44956a8` and passed **13/13 browser tests** before and after deployment; the final [CI run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48618846011) passed all five jobs. Earlier Local reflow, font-reload and runner-setup failures remain in the historical record rather than being erased.
