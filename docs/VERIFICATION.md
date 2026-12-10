@@ -114,7 +114,7 @@ Frontend commit **`baec533c5eb9a86729ac64f7e45f031695c41e6e`** replaced the repe
 
 The live demo is [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/). This release changes the frontend presentation and verification coverage only; it does not deploy a backend, make provider requests, or change cost/budget controls.
 
-## English/Persian, introduction and motion release — local evidence
+## English/Persian, introduction and motion release
 
 The bilingual presentation adds explicit React messages, native RTL layouts and local Vazirmatn fonts, a memory-only first-visit Pages introduction, a continuous pulse sweep and contrasting light-theme DNA artwork. See [LOCALIZATION.md](LOCALIZATION.md) for scope and data boundaries.
 
@@ -124,4 +124,16 @@ The bilingual presentation adds explicit React messages, native RTL layouts and 
 - An additional **Local-target Chrome smoke** intercepted every API response with isolated test fixtures. Seven core destinations passed both-theme axe checks and 320/390/768/1440 px reflow. Persian provider/model forms and suite authoring preserved exact submitted names/prompts and the independent default English case language. This was not a running backend or a live-provider test; fixture records are not shipped.
 - Production dependency audit: **0 vulnerabilities**. Local Markdown links resolved. The original two developer database files and encryption-key file retained their previously recorded hashes.
 
-These are local checks, not publication evidence. The public Pages site remains frontend-only; no backend deployment, provider calls, saved visitor data or spending-control changes are part of this release.
+Frontend commit **`35c743c03280c5b11f012770db58c830f91e3cac`** was then pushed and published:
+
+| Remote or public bilingual-release check | Observed result |
+| --- | --- |
+| Pages workflow [48490743797](https://github.com/FarhanDEV2010/PULSE/actions/runs/48490743797) | **build, deploy and public verify successful**, including the browser suite in GitHub-hosted Chromium before and after deployment |
+| CI workflow [48490743783](https://github.com/FarhanDEV2010/PULSE/actions/runs/48490743783) | **all five jobs successful**: Python 3.12/3.13, frontend, real PostgreSQL migrations and disposable Compose/proxy smoke |
+| Public artifact comparison from the development host | **9/9 files HTTP 200**, with SHA-256 matching the local Pages build, including both font licenses and all three font subsets |
+| Development-host Chrome against the public URL | **All 12 checks passed across runs**: 8 directly, 2 after retry, and the remaining introduction/motion checks in a separate **2/2 passing** run |
+| Redacted Gitleaks scans | **no findings** in staged changes, Pages output or the complete 9-commit history through the release |
+
+The development-host public-suite attempts encountered `ERR_TIMED_OUT` / `ERR_CONNECTION_RESET` during `page.goto`, and one attempt exceeded its global timeout. This is not a clean single-run pass from that host: the two unfinished checks were rerun separately and both passed. The full pre-/post-deployment suite did pass on the GitHub-hosted runner. The successful artifact comparison followed one retried connection reset as well.
+
+The public Pages site remains frontend-only. No backend deployment, provider calls, saved visitor data or spending-control changes were part of this publication.
