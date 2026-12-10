@@ -18,7 +18,17 @@ test('Pages assets, navigation, reload, and no-backend boundary', async ({ page,
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => requests.push(request.url()));
   page.on('response', response => { if (response.status() >= 400) failedResponses.push(response.url()); });
-  page.on('requestfailed', request => failedRequests.push(request.url()));
+  page.on('requestfailed', request => failedRequests.push(`${request.url()} ${request.failure()?.errorText || 'unknown network failure'}`));
+  // A slower public font exposed a reload race: navigation could cancel an
+  // in-flight download. Hold the real asset until traversal finishes, then
+  // require its successful response and settled fonts before reloading. No
+  // abort/network error is ignored and no response body is substituted.
+  const latinFont = /\/PULSE\/assets\/vazirmatn-latin-[^/]+\.woff2$/;
+  const fontRequested = page.waitForRequest(request => latinFont.test(request.url()));
+  const fontResponse = page.waitForResponse(response => latinFont.test(response.url()));
+  let releaseFont!: () => void;
+  const fontGate = new Promise<void>(resolve => { releaseFont = resolve; });
+  await page.route(latinFont, async route => { await fontGate; await route.continue(); });
   await page.goto('./');
   await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
@@ -33,6 +43,13 @@ test('Pages assets, navigation, reload, and no-backend boundary', async ({ page,
     await expect(page.locator('input, textarea, form')).toHaveCount(0);
     await expectNoOverflow(page);
   }
+  await fontRequested;
+  releaseFont();
+  const loadedFont = await fontResponse;
+  expect(loadedFont.status()).toBe(200);
+  expect(await loadedFont.finished()).toBeNull();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('14px Vazirmatn', 'Aa'))).toBe(true);
   await page.getByRole('button', { name: 'Providers', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add provider', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Benchmark Lab', exact: true }).click();
