@@ -42,7 +42,12 @@ def main() -> int:
         assert re.search(rf"^{secret}=$", example, re.MULTILINE), "Example must not contain deployable secrets"
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     assert {"backend", "frontend", "postgres-migrations", "containers"} <= set(workflow["jobs"])
-    print("Deployment static checks passed (Compose YAML, secret boundaries, migration ordering, health checks, proxy paths, CI).")
+    pages = yaml.safe_load((ROOT / ".github/workflows/pages.yml").read_text())
+    # Playwright system packages must not drift with ubuntu-latest rollouts.
+    assert workflow["jobs"]["frontend"]["runs-on"] == "ubuntu-24.04"
+    for name in ("build", "verify"):
+        assert pages["jobs"][name]["runs-on"] == "ubuntu-24.04"
+    print("Deployment static checks passed (Compose YAML, secret boundaries, migration ordering, health checks, proxy paths, CI/Pages browser images).")
     print("Not a substitute for docker compose config/build/up on a Docker-enabled host.")
     return 0
 

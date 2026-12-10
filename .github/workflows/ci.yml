@@ -56,7 +56,8 @@ jobs:
           DISPOSABLE_DATABASE_URL: postgresql+psycopg://pulse_test:isolated_ci_database_only@localhost:5432/pulse_test
 
   frontend:
-    runs-on: ubuntu-latest
+    # Pin the supported browser image rather than tracking ubuntu-latest rollouts.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
