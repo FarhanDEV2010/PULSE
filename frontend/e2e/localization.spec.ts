@@ -95,6 +95,99 @@ test('The maker introduction is bilingual, accessible, dismissible, and makes no
   expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
 });
 
+test('Support invitations stay lively, keyboard-friendly and optional while respecting motion preferences', async ({ page, baseURL }) => {
+  const unexpected: string[] = [];
+  page.on('request', request => { if (!request.url().startsWith(baseURL!) || request.url().includes('/api/')) unexpected.push(request.url()); });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('./');
+  const intro = page.getByRole('dialog');
+  const star = intro.getByRole('link', { name: /Star PULSE on GitHub/ });
+  const follow = intro.getByRole('link', { name: /Follow on X/ });
+  const icons = intro.locator('.support-icon > svg');
+  await expect(star).toContainText('A little star. A real boost.');
+  await expect(follow).toContainText('Builds, ideas & behind the scenes.');
+  expect(await icons.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationName))).toEqual(['support-star', 'support-float']);
+  const rhythm = await intro.locator('.support-cta').evaluateAll(elements => elements.map(element => {
+    const animation = element.getAnimations().find(item => (item as CSSAnimation).animationName === 'support-invite')!;
+    const timing = animation.effect!.getTiming();
+    return { name: getComputedStyle(element).animationName, duration: timing.duration, delay: timing.delay };
+  }));
+  expect(rhythm.map(item => item.name)).toEqual(['support-invite', 'support-invite']);
+  expect(rhythm.map(item => item.duration)).toEqual([8000, 8000]);
+  expect(rhythm[1].delay - rhythm[0].delay).toBe(4000);
+  // Seek exact animation frames instead of waiting through repeated cycles.
+  for (const active of [0, 1]) {
+    const scales = await intro.locator('.support-cta').evaluateAll((elements, active) => elements.map((element, index) => {
+      const animation = element.getAnimations().find(item => (item as CSSAnimation).animationName === 'support-invite')!;
+      animation.pause();
+      animation.currentTime = index === active ? Number(animation.effect!.getTiming().delay) + 720 : 0;
+      return parseFloat(getComputedStyle(element).scale) || 1;
+    }), active);
+    expect(scales[active]).toBeCloseTo(1.025, 3);
+    expect(scales[1 - active]).toBe(1);
+  }
+  await intro.locator('.support-cta').evaluateAll(elements => elements.forEach(element => element.getAnimations().forEach(animation => animation.play())));
+  for (const link of [star, follow]) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(await link.evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('support-sheen');
+    expect(await link.evaluate(element => getComputedStyle(element, '::after').animationName)).toBe('support-border');
+    // Focus is as inviting as hover; no navigation or popup is started by motion.
+    await link.focus();
+    await expect(link).toBeFocused();
+    expect(await link.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    expect(await link.locator('.support-icon > svg').evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused');
+    expect(await link.evaluate(element => getComputedStyle(element, '::after').animationPlayState)).toBe('paused');
+    expect(await intro.locator('.support-cta').evaluateAll(elements => elements.map(element => getComputedStyle(element).animationPlayState))).toEqual(['paused', 'paused']);
+  }
+  await intro.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause animations', exact: true }).click();
+  await page.getByRole('button', { name: 'About PULSE & the maker', exact: true }).click();
+  expect(await icons.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationPlayState))).toEqual(['paused', 'paused']);
+  expect(await star.evaluate(element => getComputedStyle(element, '::before').animationPlayState)).toBe('paused');
+  expect(await star.evaluate(element => getComputedStyle(element, '::after').animationPlayState)).toBe('paused');
+  expect(await star.evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Resume animations', exact: true }).click();
+  await page.getByRole('button', { name: 'About PULSE & the maker', exact: true }).click();
+  await expect(intro.locator('[data-autofocus]')).toBeFocused();
+  expect(await icons.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationPlayState))).toEqual(['running', 'running']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await icons.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationName))).toEqual(['none', 'none']);
+  for (const link of [star, follow]) {
+    expect(await link.evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('none');
+    expect(await link.evaluate(element => getComputedStyle(element, '::after').animationName)).toBe('none');
+    expect(await link.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+    expect(await link.evaluate(element => getComputedStyle(element).scale)).toBe('none');
+    await link.focus();
+    expect(await link.evaluate(element => getComputedStyle(element).transform)).toBe('none');
+  }
+  await intro.getByRole('button', { name: 'تغییر زبان به فارسی' }).click();
+  await expect(intro.locator('.star-support')).toContainText(tr('A little star. A real boost.'));
+  await expect(intro.locator('.x-follow')).toContainText(tr('Builds, ideas & behind the scenes.'));
+  for (const theme of ['dark', 'light']) {
+    if (theme === 'light') {
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: tr('Switch to light theme') }).click();
+      await page.getByRole('button', { name: tr('About PULSE & the maker') }).click();
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await accessible(page);
+    await intro.screenshot({ path: `artifacts/support-${theme}-fa.png` });
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await noOverflow(page);
+      expect(await intro.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      for (const link of [intro.locator('.star-support'), intro.locator('.x-follow')]) {
+        expect(await link.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      }
+    }
+  }
+  expect(unexpected).toEqual([]);
+  expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+});
+
 test('Every surface and its controls round trip between English and Persian without losing their destination', async ({ page, baseURL }) => {
   const unexpected: string[] = [];
   const errors: string[] = [];

@@ -101,7 +101,12 @@ describe('GitHub Pages static demo', () => {
     setWorkspaceToken('test-demo-token');
     const calls = [() => api.overview(), () => api.providers(), () => api.models(), () => api.suites(), () => api.experiments(),
       () => api.experiment('example'), () => api.dna(1), () => api.createProvider({}), () => api.testProvider(1),
-      () => api.createModel({}), () => api.createSuite({}), () => api.createExperiment({}), () => api.cancel('example')];
+      () => api.createModel({}), () => api.createSuite({}), () => api.createExperiment({}), () => api.cancel('example'),
+      () => api.compare('example', [1, 2]), () => api.arenaExperiments(), () => api.startArena('example'),
+      () => api.arenaSessions('example'), () => api.arenaSession('example'), () => api.voteArena('example', 'skip', 3),
+      () => api.arenaStatistics('example'), () => api.autopsy(1), () => api.suggestions('example'),
+      () => api.optimize('example', { category: 'test', min_quality: null, max_cost: null, priorities: { quality: 1, cost: 0, latency: 0, reliability: 0 } }),
+      () => api.regressions(3)];
     for (const call of calls) await expect(call()).rejects.toMatchObject({ status: 503, message: expect.stringContaining('Backend is not deployed') });
     expect(fetch).not.toHaveBeenCalled();
   });

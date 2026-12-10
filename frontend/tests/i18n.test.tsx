@@ -29,6 +29,9 @@ describe('Explicit React localization', () => {
     expect(translateValue('Provider diagnostic: Request failed (502)', 'fa')).toBe('Provider diagnostic: Request failed (502)');
     expect(translateValue('Experiment exceeds the 100-run safety limit', 'fa')).toBe('آزمایش از سقف ایمنی 100 اجرا فراتر می‌رود');
     expect(translateValue('Provider returned HTTP 429', 'fa')).toBe('ارائه‌دهنده وضعیت HTTP 429 برگرداند');
+    expect(translateValue('Provider returned HTTP 400 [type=upstream_error]', 'fa')).toBe('ارائه‌دهنده وضعیت HTTP 400 برگرداند [type=upstream_error]');
+    expect(translateValue('Provider returned HTTP 400 [type=invalid_request_error; code=unsupported_parameter; param=max_tokens]', 'en')).toBe('Provider returned HTTP 400 [type=invalid_request_error; code=unsupported_parameter; param=max_tokens]');
+    expect(translateValue('Provider diagnostic: Provider returned HTTP 400 [type=upstream_error]', 'fa')).toBe('Provider diagnostic: Provider returned HTTP 400 [type=upstream_error]');
     expect(translateValue('Connection test failed (ConnectError)', 'fa')).toBe('آزمون اتصال ناموفق بود (ConnectError)');
     expect(translateValue('Experiment execution interrupted (CustomError)', 'en')).toBe('Experiment execution interrupted (CustomError)');
   });
@@ -56,7 +59,7 @@ describe('Explicit React localization', () => {
 
   it('covers every explicit static translation key and preserves interpolation contracts', () => {
     const messages: Record<string, string> = fa;
-    const files = ['App.tsx', 'components/CommandMenu.tsx', 'components/DemoPage.tsx', 'components/IntelligenceSurface.tsx', 'components/Modal.tsx', 'components/Observatory.tsx', 'components/WelcomeModal.tsx', 'components/WorkspaceAccess.tsx', 'components/WorkspaceShell.tsx'];
+    const files = ['App.tsx', 'components/CommandMenu.tsx', 'components/DemoPage.tsx', 'components/IntelligenceSurface.tsx', 'components/WorkspaceIntelligence.tsx', 'components/Modal.tsx', 'components/Observatory.tsx', 'components/WelcomeModal.tsx', 'components/WorkspaceAccess.tsx', 'components/WorkspaceShell.tsx'];
     const missing = new Set<string>();
     for (const file of files) {
       const source = readFileSync(`src/${file}`, 'utf8');

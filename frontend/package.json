@@ -11,7 +11,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "preview:pages": "vite preview --mode pages --host 127.0.0.1",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:local": "playwright test --config playwright.local.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",

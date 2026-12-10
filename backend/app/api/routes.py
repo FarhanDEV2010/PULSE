@@ -4,10 +4,10 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.schemas import (ArenaCreate, ArenaVote, ComparisonCreate, ExperimentCreate,
+from app.api.schemas import (ArenaCreate, ArenaStart, ArenaVote, ComparisonCreate, ExperimentCreate,
                              ExperimentOut, ModelCreate, ModelOut, OptimizerRequest,
                              ProviderCreate, ProviderOut, RegressionRequest, SuiteCreate, SuiteOut)
 from app.benchmark.snapshot import build_snapshot
@@ -17,7 +17,7 @@ from app.database.models import (ArenaSession, BenchmarkCase, BenchmarkSuite, Ex
                                  ExperimentRun, FailureClassification, ModelConfig, Provider,
                                  PublicReport)
 from app.database.session import get_db
-from app.intelligence.arena import arena_payload, arena_statistics
+from app.intelligence.arena import arena_payload, arena_statistics, list_arena_sessions, start_blind_session
 from app.intelligence.observable import comparisons, dna, optimize, regression_history
 from app.services.experiments import execute_experiment
 from app.providers.base import ProviderError, get_adapter
@@ -40,10 +40,12 @@ def serialize_model(model: ModelConfig) -> dict:
 
 
 def serialize_run(run: ExperimentRun) -> dict:
+    case = run.response_metadata.get("case_snapshot", {})
+    model = run.response_metadata.get("model_snapshot", {})
     return {"id": run.id, "experiment_id": run.experiment_id, "case_id": run.case_id,
-            "case_name": run.benchmark_case.name, "category": run.benchmark_case.category,
-            "model_id": run.model_id, "model_name": run.model.name,
-            "model_identifier": run.model.model_identifier, "repetition": run.repetition,
+            "case_name": case.get("name", run.benchmark_case.name), "category": case.get("category", run.benchmark_case.category),
+            "model_id": run.model_id, "model_name": model.get("name", run.model.name),
+            "model_identifier": model.get("model_identifier", run.model.model_identifier), "repetition": run.repetition,
             "prompt_variant": run.prompt_variant, "status": run.status, "response": run.response,
             "error": run.error, "latency_ms": run.latency_ms, "ttft_ms": run.ttft_ms,
             "input_tokens": run.input_tokens, "output_tokens": run.output_tokens,
@@ -286,11 +288,15 @@ def autopsy(run_id: int, db: Session = Depends(get_db)):
     if not run:
         raise HTTPException(404, "Run not found")
     failures = db.scalars(select(FailureClassification).where(FailureClassification.run_id == run_id)).all()
-    return {"run_id": run.id, "experiment_id": run.experiment_id, "model_identifier": run.model.model_identifier,
-            "test_case": {"id": run.case_id, "name": run.benchmark_case.name, "category": run.benchmark_case.category,
-                          "prompt": run.response_metadata.get("case_snapshot", {}).get("prompt", run.benchmark_case.prompt),
-                          "expected_behavior": run.benchmark_case.expected_answer or run.benchmark_case.evaluation_criteria},
-            "response": run.response, "status": run.status, "failure_categories": run.failure_categories,
+    snapshot = run.response_metadata.get("case_snapshot", {})
+    model = run.response_metadata.get("model_snapshot", {})
+    return {"run_id": run.id, "experiment_id": run.experiment_id, "model_identifier": model.get("model_identifier", run.model.model_identifier),
+            "test_case": {"id": run.case_id, "name": snapshot.get("name", run.benchmark_case.name),
+                          "category": snapshot.get("category", run.benchmark_case.category),
+                          "prompt": snapshot.get("prompt", run.benchmark_case.prompt),
+                          "expected_behavior": snapshot.get("expected_answer", run.benchmark_case.expected_answer)
+                                               or snapshot.get("evaluation_criteria", run.benchmark_case.evaluation_criteria)},
+            "response": run.response, "status": run.status, "error": run.error, "failure_categories": run.failure_categories,
             "supporting_evidence": [{"category": f.category, "evidence": f.evidence, "confidence": f.confidence} for f in failures],
             "possible_explanations": [{"text": "The observed output did not satisfy the configured check; this is not a confirmed root cause.", "confidence": "possible_explanation"}] if failures else [],
             "recommended_follow_up": "Repeat the same case with controlled repetitions and add a neighboring case that isolates the suspected behavior." if failures else "No deterministic failure evidence was recorded.",
@@ -335,6 +341,33 @@ def create_arena(payload: ArenaCreate, db: Session = Depends(get_db)):
     return arena_payload(db, session)
 
 
+@router.get("/arena/experiments")
+def arena_experiments(db: Session = Depends(get_db)):
+    rows = db.scalars(select(Experiment).where(Experiment.status.in_(["completed", "completed_with_errors"]))
+                      .order_by(Experiment.created_at.desc()).limit(200)).all()
+    # A blind client need not download model snapshots or pre-vote response mappings.
+    return [{"id": row.id, "status": row.status, "created_at": row.created_at.isoformat(),
+             "suite_name": row.execution_parameters.get("suite_name", ""),
+             "case_count": row.execution_parameters.get("case_count", 0)} for row in rows if len(row.model_ids) >= 2]
+
+
+@router.post("/arena/sessions/start", dependencies=[Depends(require_admin)])
+def start_arena(payload: ArenaStart, db: Session = Depends(get_db)):
+    if not db.get(Experiment, payload.experiment_id):
+        raise HTTPException(404, "Experiment not found")
+    try:
+        return arena_payload(db, start_blind_session(db, payload.experiment_id))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/arena/experiments/{experiment_id}/sessions")
+def arena_sessions(experiment_id: str, db: Session = Depends(get_db)):
+    if not db.get(Experiment, experiment_id):
+        raise HTTPException(404, "Experiment not found")
+    return list_arena_sessions(db, experiment_id)
+
+
 @router.get("/arena/sessions/{session_id}")
 def get_arena(session_id: str, db: Session = Depends(get_db)):
     session = db.get(ArenaSession, session_id)
@@ -348,10 +381,13 @@ def vote_arena(session_id: str, payload: ArenaVote, db: Session = Depends(get_db
     session = db.get(ArenaSession, session_id)
     if not session:
         raise HTTPException(404, "Arena session not found")
-    if session.voted_at:
+    claimed = db.execute(update(ArenaSession).where(ArenaSession.id == session_id, ArenaSession.voted_at.is_(None))
+                         .values(choice=payload.choice, confidence=payload.confidence, voted_at=datetime.now(timezone.utc)))
+    if not claimed.rowcount:
+        db.rollback()
         raise HTTPException(409, "Arena session has already been voted")
-    session.choice, session.confidence, session.voted_at = payload.choice, payload.confidence, datetime.now(timezone.utc)
     db.commit()
+    db.refresh(session)
     return arena_payload(db, session)
 
 

@@ -24,6 +24,12 @@ Run Python application/migration commands from `backend/`; relative SQLite/data 
 
 `PULSE_CORS_ORIGINS` in `.env.example` includes the local frontend/Compose origins. If no `.env` is used, the application default only includes `http://localhost:5173`. Same-origin proxy requests do not require a CORS grant. Do not supply provider/workspace secrets through Vite variables.
 
+## Do I need Docker, PostgreSQL or Redis?
+
+Not for the normal Local workflow: SQLite stores records and FastAPI runs background experiments in the API process. The current Compose topology instead needs PostgreSQL as its record store and Redis to pass experiment IDs to a separate worker; Docker packages and connects those services. Redis is not a result database or a response cache here, and its current queue is not an acknowledged/recoverable job system.
+
+Local feature tests do **not** certify container startup, PostgreSQL migrations/transactions or real Redis/worker behavior. Keep those as distinct disposable runtime checks rather than deleting the deployment option or claiming all configurations are covered. See the [manual review checklist and component comparison](MANUAL_TESTING.md#why-docker-postgresql-and-redis-exist).
+
 ## Secret initialization without losing existing keys
 
 From the root, use the venv's Python:
@@ -131,6 +137,21 @@ Create `backups/` first, restrict permissions and move the dump into protected b
 - Provider 404/405/501 on model listing means manual model registration may still work. Successful catalog access is not proof generation works.
 - A job stuck `queued`/`running`/`cancelling` after a crash requires manual review, including provider charges. There is no automatic retry/reclaim; see [architecture](ARCHITECTURE.md#execution-and-failure-boundaries).
 - `alembic check` detects metadata drift, not data validity or provider availability. A healthy API does not replace a migration/version check.
+
+### Provider generation errors
+
+A successful **Test connection** verifies only `GET {base_url}/models`. It does not test chat generation, confirm model access, or certify an advertised model's identity. Saving a provider/model does not contact it. Use the complete API prefix and exact configured model identifier.
+
+For a generation HTTP error, PULSE keeps the status and, when present, only fixed allowlisted `type`, `code` and `param` tokens from a bounded JSON error object. For example, `Provider returned HTTP 400 [type=upstream_error]` records an observed gateway rejection, **not** a confirmed parameter or credential problem. Raw messages/bodies/headers are never copied into the diagnostic: they may echo keys or prompts. Older stored runs keep their earlier generic error; missing historical details cannot be recovered by this change.
+
+If catalog access works but generation fails:
+
+1. Inspect the stored status and safe tokens privately; check the gateway's documentation or own request logs. Do not paste credentials, prompts or raw bodies into issues.
+2. In the launch form, choose **Response mode → Streaming (SSE)** if the gateway requires SSE. Standard remains the default for other providers. PULSE records `stream` in the immutable snapshot and **does not automatically retry**, switch modes, or reuse a failed experiment.
+3. For an operator-approved diagnostic, use a non-private short prompt, one model, one repetition and a small optional output-token limit. It is sent as `max_tokens`; some models require other APIs/parameters and are not made compatible by this control. Even a failed/short request may be billed; this is not a guaranteed monetary cap.
+4. Inspect the **new** experiment's stored outcome. In streaming mode the worker collects text and measures time to first text; token usage and estimated cost remain unknown, not zero. There is no browser live-token display.
+
+A local approved comparison observed standard-mode rejection and streaming success on one configured gateway; see the [scoped evidence](VERIFICATION.md#operator-approved-local-provider-diagnostic). This does not establish that every HTTP 400 needs streaming, or reveal why that gateway's upstream rejected non-streaming requests.
 
 ## Verification commands
 

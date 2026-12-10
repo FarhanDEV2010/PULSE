@@ -1,8 +1,56 @@
+<div align="center">
+
+<img src="docs/assets/pulse-mark.svg" width="88" height="88" alt="PULSE signal mark" />
+
 # PULSE
 
-**Measure Intelligence. Understand Performance.**
+### Measure Intelligence. Understand Performance.
 
-PULSE is an open-source, single-workspace platform for measuring **observable model behavior** under recorded benchmark conditions. It is not a chatbot, does not collect hidden chain-of-thought, and does not infer intelligence from invented scores. Missing evidence stays `null` or unscored.
+An independent, open-source observatory for **observable model behavior**.<br />
+Ask better questions. Record the conditions. Keep the evidence in view.
+
+[**Explore the interface →**](https://farhandev2010.github.io/PULSE/) · [Run locally](#run-locally) · [Documentation](#documentation-and-boundaries) · [Contribute](CONTRIBUTING.md)
+
+**English / فارسی · Native RTL · Dark & light · FastAPI + React · MIT**
+
+</div>
+
+![PULSE's dark observatory interface, with a conceptual signal sculpture, readable navigation and unmeasured metric cards.](docs/assets/overview-dark.png)
+
+<p align="center"><em>A real interface, not a fabricated dashboard. This image is the static Pages preview; dashes are intentional, and the signal sculpture is conceptual.</em></p>
+
+> **Two editions, one clear boundary.** [GitHub Pages](https://farhandev2010.github.io/PULSE/) is a frontend-only interface tour: no backend, provider calls, credential forms, visitor storage or invented measurements. **Local / Compose** connects to your own backend and persists your real workspace. Screenshots show this working tree, which may be newer than the published demo.
+
+## Why PULSE?
+
+A leaderboard cannot tell you how a model behaves under *your* conditions. PULSE keeps the question, model identity, execution settings and outcome together—so you can inspect evidence instead of trusting an unexplained number.
+
+| Record deliberately | Look closer | Keep uncertainty visible |
+| --- | --- | --- |
+| Bring an OpenAI-compatible endpoint, exact model identifiers and your own benchmark cases. | Inspect persisted runs, matched response differences, blind preferences, failure evidence and condition-matched history. | Missing references stay unscored. Unverified cost stays unknown. Descriptive findings are not universal rankings. |
+
+PULSE is a **single-workspace tool for trusted operators**, not a chatbot or public multi-user SaaS. It does not collect hidden chain-of-thought or manufacture intelligence scores. See the [methodology](docs/METHODOLOGY.md) and [security boundary](docs/SECURITY.md).
+
+## A closer look
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/dna-light.png" alt="Light-theme Model DNA preview, with an abstract signature and accessible measurement-dimension tabs." /><br /><strong>Light, with room to breathe</strong><br />Warm neutral surfaces, clear hierarchy and an explicitly conceptual Model DNA illustration.</td>
+    <td width="50%"><img src="docs/assets/overview-fa-light.png" alt="Persian PULSE overview with native right-to-left layout and locally bundled Persian typography." /><br /><strong>فارسی، نه فقط ترجمه</strong><br />Native RTL, local Vazirmatn fonts and bilingual controls. Authored prompts and responses stay untouched.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/response-diff-guide.png" alt="Static Response Diff methodology guide showing empty evidence panes, not model-generated responses." /><br /><strong>Evidence before interpretation</strong><br />Pages explains the comparison method; Local connects the workbench to stored responses.</td>
+    <td><img src="docs/assets/welcome.png" alt="Dismissible PULSE and maker introduction with optional GitHub star and X follow links." /><br /><strong>Independent. Open. Welcoming.</strong><br />Optional support invitations, keyboard-visible focus and motion you can pause. No follow gate.</td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>See the mobile Persian layout</strong></summary>
+<br />
+<img src="docs/assets/mobile-fa.png" width="320" alt="390-pixel-wide Persian PULSE overview in light theme, with responsive toolbar and RTL hero." />
+</details>
+
+All six images are actual, unseeded **static-preview captures at 2× resolution**—not mockups, provider results or screenshots of a private workspace. No names, prompts, credentials or benchmark observations from the operator's database are included. [Capture provenance and reproduction](docs/assets/README.md).
 
 ## What works today
 
@@ -12,10 +60,11 @@ PULSE is an open-source, single-workspace platform for measuring **observable mo
 | Model registration, explicit pricing and capability flags | API; model listing in CLI | Models |
 | User-authored benchmark suites | API; YAML import in CLI | Suite creation with one initial case |
 | Multi-model experiments, repetitions, immutable condition snapshots | API | Launch and history |
-| Request parameters, streaming TTFT, prompt variants, cancellation | API | Not exposed as controls yet |
+| Request parameters, streaming TTFT, prompt variants, cancellation | API | Response mode and optional `max_tokens`; other settings and cancellation API-only |
 | Persisted results, latency, usage, deterministic checks, Model DNA | API | Overview, run summaries, DNA |
-| Matched response comparisons, cost optimizer, regression thresholds, failure autopsy, adaptive suggestions | API | Distinct evidence-bound guides; no connected analysis client |
-| Randomized blind response display, one vote/session, reveal and statistics | API | Distinct protocol guide; no connected arena client |
+| Matched response comparisons, cost optimizer, regression thresholds, failure autopsy, adaptive suggestions | API | Connected Local tools using stored evidence; no inference launched |
+| Randomized blind response display, one vote/session, reveal and statistics | API | Local server-selected pairs, saved review sessions and vote/reveal |
+| Persian-language case metadata and stored outcomes | API / CLI suites and experiment detail | Local Persian suites/outcomes; no validated-corpus claim |
 | JSON/CSV model exports and basic PDF experiment summary | API; JSON/CSV in CLI | No export controls yet |
 | Shared workspace-token access | API; environment variable in CLI | Memory-only access form |
 
@@ -92,9 +141,15 @@ Local defaults are `backend/data/pulse.db` and `backend/data/.secret_key` when t
 2. Optionally test the connection. This calls the provider's model-list endpoint, **not** a generation-quality test.
 3. Register the exact model identifier. Leave prices blank unless verified; input/output prices are USD per million tokens.
 4. Create a benchmark suite, or import the illustrative Persian cases using the CLI.
-5. Launch a small experiment. This sends prompts to your configured provider and **may incur charges**. Inspect persisted history and DNA afterward.
+5. Launch a small experiment. Select **Response mode** explicitly: standard is the unchanged default; choose **Streaming (SSE)** if your gateway requires it. Optionally set **Maximum output tokens**, sent as `max_tokens` (provider compatibility varies). This sends prompts to your configured provider and **may incur charges**. Inspect persisted history and DNA afterward.
 
-Only explicit connection/catalog checks and experiment execution contact providers. Tests use mocks; no live-provider verification is implied.
+Only explicit connection/catalog checks and experiment execution contact providers. PULSE never automatically retries a failed request with a different mode. Streaming collects text in the worker and measures time to first text; it is not a live-token browser display, and this adapter leaves streaming token usage and estimated cost unknown. Tests use mocks; no live-provider certification is implied. For generation errors, see [provider diagnostics](docs/DEPLOYMENT.md#provider-generation-errors).
+
+### Inspect saved evidence without new model requests
+
+In **Intelligence surfaces**, the Local workspace connects Response Diff, Blind Arena, AI Autopsy, Cost Optimizer, Regression Monitor and Persian Benchmark to persisted records. Select a finished experiment; comparisons require the same case, prompt variant and repetition. Arena selects successful matched responses server-side, withholds model fields until a single recorded vote, and can reopen saved sessions. Starting/voting writes only the local review record, not a provider request. This is presentation-level blinding, not evaluator isolation.
+
+The optimizer requires a complete recorded matrix for every experiment model; unknown cost is not free, and its mean-USD/run budget is a filter, not a spend cap. Regression is an explicit one-time history read with descriptive thresholds, not monitoring or a significance test. Follow-up suggestions never execute automatically. Evidence queries do not poll, automatically retry, or refetch on focus/reconnect/mount; refresh/reload and analysis submissions are explicit. Empty or incompatible evidence remains visible instead of producing a result. Community publication is unavailable. Pages retains methodology-only guides and cannot access this workspace.
 
 ## Docker Compose deployment
 
@@ -145,21 +200,37 @@ npm run build
 ```
 
 - Backend tests forbid unmocked provider HTTP. CLI redirect tests use a loopback-only server.
-- Frontend tests exercise API routing/errors, memory-only workspace access/cache clearing, and honest empty/error surfaces in jsdom; they are not full browser end-to-end tests.
+- Frontend unit tests exercise API routing/errors, memory-only workspace access/cache clearing, connected stored-evidence tools and honest empty/error surfaces in jsdom. The separate `npm run test:e2e:local` suite runs Chrome/Chromium with intercepted test-only API fixtures; it cannot certify a provider or a real backend.
 - Migration checks use a **disposable temporary SQLite database**, including upgrade/check/downgrade/re-upgrade and authenticated production-mode API startup. The PostgreSQL option is destructive and **only** for a disposable test database; never point it at your workspace.
 - Static deployment checks do not build or start containers. CI includes Python 3.12/3.13, frontend, PostgreSQL migrations and container startup jobs, but their presence is not a claim that a remote run passed.
 
-The exact local verification record and unavailable runtime checks are in [VERIFICATION.md](docs/VERIFICATION.md).
+The exact local verification record and unavailable runtime checks are in [VERIFICATION.md](docs/VERIFICATION.md); the [coverage inventory](docs/TEST_COVERAGE.md) maps every implemented surface to its checks. The current local record is **96 backend tests**, **80 frontend unit tests**, **7 Local browser tests** and **13 Pages browser tests**. These are local/mocked checks where stated—not certification of every provider or a new public deployment.
 
 ## Documentation and boundaries
 
+- [Manual review checklist and optional Docker / PostgreSQL / Redis roles](docs/MANUAL_TESTING.md)
 - [Architecture and execution](docs/ARCHITECTURE.md)
 - [Deployment, safe migration and backups](docs/DEPLOYMENT.md)
 - [Security model](docs/SECURITY.md)
 - [Measurement methodology](docs/METHODOLOGY.md)
 - [Implemented features vs. limitations](docs/FEATURES.md)
+- [English / Persian, presentation and accessibility](docs/LOCALIZATION.md)
+- [Verification record and limitations](docs/VERIFICATION.md) · [Capability coverage inventory](docs/TEST_COVERAGE.md)
+- [Safe screenshot provenance](docs/assets/README.md) · [Contributing](CONTRIBUTING.md)
 
 Not implemented: user accounts/tenancy/RBAC, provider-key rotation/deletion APIs, distributed quotas, acknowledged job retry/recovery, automated retention/audit logs, community/public report publishing, semantic/AI judging, or production Persian PDF layout. The six Persian starter cases are illustrative, not a validated benchmark dataset. Descriptive regression thresholds are not statistical significance tests.
+
+## People and collaboration
+
+| [Farhan · @FarhanDEV2010](https://github.com/FarhanDEV2010) | [Claude · Anthropic](https://www.anthropic.com/claude) |
+| --- | --- |
+| **Creator & maintainer.** Project direction, product decisions and ownership of PULSE. | **AI development collaborator.** Assistance with implementation, design iteration, documentation and verification through Claude Code. |
+
+Built through collaboration, with roles stated openly. Claude is an AI assistant, not a human maintainer or a separate GitHub contributor account. GitHub's automatic **Contributors** graph derives from attributed commits; this credit does not fabricate commits, accounts or contributions.
+
+### Help shape the next signal
+
+A thoughtful issue, a reproducible bug or a focused pull request is useful. If the project helps you, you can [star PULSE](https://github.com/FarhanDEV2010/PULSE) or [follow the build on X](https://x.com/Farhan_8947)—entirely optional. See the [contribution guide](CONTRIBUTING.md) before sharing workspace evidence.
 
 ## License
 

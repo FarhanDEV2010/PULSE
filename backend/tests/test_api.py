@@ -1,5 +1,7 @@
 import asyncio
+import json
 
+import httpx
 import pytest
 from sqlalchemy import select
 
@@ -135,6 +137,43 @@ def test_streaming_genuine_ttft_and_unknown_tokens(client,configured,monkeypatch
     for run in exp["runs"]:
         assert run["ttft_ms"] is not None and run["ttft_ms"]>=0
         assert run["output_tokens"] is None and run["estimated_cost"] is None
+
+
+def test_explicit_streaming_conditions_reach_transport_and_preserve_failed_history(client, configured, monkeypatch, db_factory):
+    requests = []
+    def handler(request):
+        assert request.url.path == "/custom/v7/chat/completions"
+        payload = json.loads(request.content)
+        requests.append(payload)
+        assert payload["max_tokens"] == 8
+        if not payload.get("stream"):
+            return httpx.Response(400, json={"error": {"type": "upstream_error", "message": "secret-fixture-not-real"}})
+        return httpx.Response(200, content='data: {"choices":[{"delta":{"content":"شیراز"}}]}\n\ndata: [DONE]\n\n'.encode(),
+                              headers={"Content-Type": "text/event-stream"})
+    original = httpx.AsyncClient
+    def factory(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(httpx, "AsyncClient", factory)
+    parameters = {"max_tokens": 8}
+    failed = launch(client, configured, repetitions=1, request_parameters=parameters)
+    assert failed["status"] == "completed_with_errors"
+    assert len(requests) == 2  # exactly once per model; no automatic fallback
+    assert all(run["error"] == "Provider returned HTTP 400 [type=upstream_error]" for run in failed["runs"])
+    assert "secret-fixture-not-real" not in str(failed)
+    successful = launch(client, configured, repetitions=1, stream=True, request_parameters=parameters)
+    assert successful["status"] == "completed" and len(successful["runs"]) == 2
+    assert len(requests) == 4 and all(payload["stream"] is True for payload in requests[2:])
+    assert successful["execution_parameters"]["stream"] is True
+    assert successful["execution_parameters"]["request_parameters"] == parameters
+    assert successful["execution_parameters"]["conditions_hash"] != failed["execution_parameters"]["conditions_hash"]
+    for run in successful["runs"]:
+        assert run["status"] == "success" and run["response"] == "شیراز"
+        assert run["score"] == 100 and run["ttft_ms"] is not None
+        assert run["input_tokens"] is run["output_tokens"] is run["estimated_cost"] is None
+    assert client.get(f"/api/v1/experiments/{failed['id']}").json() == failed
+    with db_factory() as db:
+        assert len(db.scalars(select(ExperimentRun)).all()) == 4
 
 
 def test_prompt_variations_are_recorded(client,configured,mock_generation):

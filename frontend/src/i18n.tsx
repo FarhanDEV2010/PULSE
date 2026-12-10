@@ -18,9 +18,15 @@ const generatedMessages: [RegExp, string, string][] = [
   [/^Provider stream failed \(([A-Za-z]\w*)\)$/, 'Provider stream failed ({type})', 'type'],
 ];
 
-export function translateValue(message: string, language: Language, values: Record<string, string | number> = {}) {
+export function translateValue(message: string, language: Language, values: Record<string, string | number> = {}): string {
   let key = message;
   let replacements = values;
+  // The backend emits only allowlisted diagnostic tokens inside these brackets.
+  // Keep technical values untouched while localizing the product-generated prefix.
+  const diagnostic = /^(Provider returned HTTP|Connection test returned HTTP) (\d{3})( \[(?:(?:type|code|param)=[a-z_]+)(?:; (?:type|code|param)=[a-z_]+)*\])$/.exec(message);
+  if (diagnostic) {
+    return translateValue(`${diagnostic[1]} ${diagnostic[2]}`, language, values) + diagnostic[3];
+  }
   for (const [pattern, template, parameter] of generatedMessages) {
     const match = pattern.exec(message);
     if (match) { key = template; replacements = { ...values, [parameter]: match[1] }; break; }

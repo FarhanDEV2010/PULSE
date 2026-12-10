@@ -1,5 +1,6 @@
 import random
 from collections import defaultdict
+from itertools import combinations
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,8 +15,10 @@ def create_arena_session(db: Session, experiment_id: str, run_a_id: int, run_b_i
     if run_a_id not in found or run_b_id not in found or run_a_id == run_b_id:
         raise ValueError("Select two distinct runs from the same experiment")
     left, right = found[run_a_id], found[run_b_id]
-    if left.case_id != right.case_id or left.prompt_variant != right.prompt_variant or not left.response or not right.response:
-        raise ValueError("Arena candidates must have responses to the same test case")
+    if (left.case_id != right.case_id or left.prompt_variant != right.prompt_variant
+            or left.repetition != right.repetition or left.status != "success" or right.status != "success"
+            or not left.response or not right.response):
+        raise ValueError("Arena candidates must have successful responses to the same case, variant, and repetition")
     if left.model_id == right.model_id:
         raise ValueError("Arena candidates must come from different model configurations")
     from app.database.models import ArenaSession
@@ -29,22 +32,48 @@ def create_arena_session(db: Session, experiment_id: str, run_a_id: int, run_b_i
     return session
 
 
+def start_blind_session(db: Session, experiment_id: str):
+    """Choose a matched pair on the server, without loading identities in the client."""
+    groups = defaultdict(list)
+    for row in load_runs(db, experiment_id):
+        if row.status == "success" and row.response:
+            groups[(row.case_id, row.prompt_variant, row.repetition)].append(row)
+    pairs = [(a.id, b.id) for group in groups.values() for a, b in combinations(group, 2)
+             if a.model_id != b.model_id]
+    if not pairs:
+        raise ValueError("No matched successful response pair is available in this experiment")
+    a, b = random.SystemRandom().choice(pairs)
+    return create_arena_session(db, experiment_id, a, b)
+
+
+def list_arena_sessions(db: Session, experiment_id: str) -> list[dict]:
+    from app.database.models import ArenaSession
+    rows = db.scalars(select(ArenaSession).where(ArenaSession.experiment_id == experiment_id)
+                      .order_by(ArenaSession.created_at.desc()).limit(100)).all()
+    return [{"id": row.id, "voted": row.voted_at is not None,
+             "choice": row.choice, "created_at": row.created_at.isoformat()} for row in rows]
+
+
 def arena_payload(db: Session, session) -> dict:
     order = session.presentation_order
     rows = {row.id: row for row in load_runs(db, session.experiment_id)}
     if not all(run_id in rows for run_id in order.values()):
         raise ValueError("Arena responses are no longer available")
     left, right = rows[order["A"]], rows[order["B"]]
+    snapshot = left.response_metadata.get("case_snapshot", {})
     payload = {"id": session.id, "choice": session.choice, "confidence": session.confidence,
                "voted": session.voted_at is not None,
-               "case": {"category": left.benchmark_case.category,
-                        "prompt": left.response_metadata.get("case_snapshot", {}).get("prompt", left.benchmark_case.prompt),
-                        "expected_answer": left.benchmark_case.expected_answer},
+               "case": {"category": snapshot.get("category", left.benchmark_case.category),
+                        "prompt": snapshot.get("prompt", left.benchmark_case.prompt),
+                        "expected_answer": snapshot.get("expected_answer", left.benchmark_case.expected_answer)},
                "A": {"response": left.response}, "B": {"response": right.response},
                "methodology": "Randomized response display order; model identities withheld until vote. Response content can still leak identity."}
     if session.voted_at:
-        payload["reveal"] = {"A": {"model_name": left.model.name, "model_identifier": left.model.model_identifier},
-                              "B": {"model_name": right.model.name, "model_identifier": right.model.model_identifier}}
+        def identity(row):
+            snapshot = row.response_metadata.get("model_snapshot", {})
+            return {"model_name": snapshot.get("name", row.model.name),
+                    "model_identifier": snapshot.get("model_identifier", row.model.model_identifier)}
+        payload["reveal"] = {"A": identity(left), "B": identity(right)}
     return payload
 
 

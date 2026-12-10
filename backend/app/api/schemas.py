@@ -1,3 +1,4 @@
+import math
 import uuid
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from urllib.parse import urlsplit
@@ -173,6 +174,10 @@ class ArenaCreate(BaseModel):
     run_id_b: int
 
 
+class ArenaStart(BaseModel):
+    experiment_id: str = Field(min_length=36, max_length=36)
+
+
 class ArenaVote(BaseModel):
     choice: str = Field(pattern="^(a|b|tie|skip)$")
     confidence: int = Field(ge=1, le=5)
@@ -188,8 +193,10 @@ class OptimizerRequest(BaseModel):
     @classmethod
     def positive_weights(cls, value: dict[str, float]) -> dict[str, float]:
         permitted = {"quality", "latency", "reliability", "cost"}
-        if not value or set(value) - permitted or any(weight < 0 for weight in value.values()):
-            raise ValueError("Set non-negative priorities for quality, latency, reliability, and/or cost")
+        if (not value or set(value) - permitted
+                or any(not math.isfinite(weight) or weight < 0 for weight in value.values())
+                or not any(weight > 0 for weight in value.values())):
+            raise ValueError("Set finite non-negative priorities with at least one positive weight")
         return value
 
 

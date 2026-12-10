@@ -1,0 +1,41 @@
+/* Connected workspace evidence; the static Pages guides remain independent. */
+.evidence-workbench { display: grid; gap: 18px; min-width: 0; }
+.evidence-note { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: var(--type-body); line-height: 1.9; margin: 0; padding: 14px 17px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+.evidence-note svg { flex-shrink: 0; color: var(--accent); margin-top: 3px; }
+.evidence-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 22px; min-width: 0; }
+.evidence-controls .field { flex: 1 1 200px; min-width: 0; }
+.evidence-controls > .error-box, .evidence-controls > .evidence-empty { flex-basis: 100%; }
+.evidence-section { padding: 24px; min-width: 0; }
+.evidence-section h2, .evidence-section h3 { font-weight: 550; margin: 0 0 14px; line-height: 1.7; }
+.evidence-section h2 { font-size: 19px; }
+.evidence-section h3 { font-size: var(--type-lead); }
+.evidence-section p, .evidence-section summary { font-size: var(--type-body); line-height: 1.9; }
+.evidence-section > .evidence-note { margin-top: 17px; }
+.evidence-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; font-family: inherit; font-size: var(--type-body); line-height: 2; text-align: start; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; max-height: 420px; overflow: auto; min-width: 0; unicode-bidi: plaintext; }
+.evidence-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; min-width: 0; }
+.evidence-columns > * { min-width: 0; }
+.evidence-pair-picker { max-width: 100%; }
+.evidence-empty { padding: 22px; color: var(--muted); font-size: var(--type-body); line-height: 2; border: 1px dashed var(--border); border-radius: 9px; margin: 0; }
+.evidence-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 15px; margin: 18px 0; }
+.evidence-metrics > div { padding: 12px; border: 1px solid var(--border); border-radius: 7px; min-width: 0; }
+.evidence-metrics dt { color: var(--muted); font-size: var(--type-small); line-height: 1.8; }
+.evidence-metrics dd { font-size: 15px; margin: 10px 0 0; overflow-wrap: anywhere; }
+.evidence-contender { min-width: 0; border: 1px solid var(--border); padding: 16px; border-radius: 9px; }
+.evidence-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 18px; }
+.evidence-form { display: grid; gap: 18px; }
+.evidence-weights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; border: 1px solid var(--border); padding: 18px; min-width: 0; border-radius: 9px; }
+.evidence-weights legend { font-size: var(--type-body); padding-inline: 8px; }
+.evidence-record { padding: 17px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.evidence-record:last-child { border-bottom: 0; }
+.evidence-record summary { cursor: pointer; padding-block: 8px; }
+.evidence-record small { color: var(--muted); font-size: var(--type-small); }
+.evidence-workbench select, .evidence-workbench input { max-width: 100%; min-width: 0; }
+.evidence-workbench .field { min-width: 0; }
+.evidence-workbench > .intelligence-grid .intelligence-card h2 { font-size: 17px; margin-block: 18px 10px; }
+@media (max-width: 700px) {
+  .evidence-columns { grid-template-columns: minmax(0, 1fr); }
+  .evidence-controls, .evidence-section { padding: 18px; }
+  .evidence-weights { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+  .evidence-controls > button { width: 100%; }
+  .evidence-workbench select, .evidence-workbench input { font-size: 16px; }
+}

@@ -34,7 +34,7 @@ function GuideTabs({ label, options }: { label: string; options: GuideOption[] }
 
 function Availability({ name, preview, children }: { name: string; preview: boolean; children: ReactNode }) { const t = useT();
   return <aside className="analysis-availability" aria-label={t('{name} availability', { name: t(name) })}>
-    <LockKeyhole size={18} /><div><b>{preview ? t("Static preview · no backend") : t("UI preview · not connected to analysis APIs")}</b><p>{children}</p></div>
+    <LockKeyhole size={18} /><div><b>{preview ? t("Static preview · no backend") : t("Methodology guide · no analysis is run here")}</b><p>{children}</p></div>
   </aside>;
 }
 

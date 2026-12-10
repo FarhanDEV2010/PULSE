@@ -61,6 +61,41 @@ class ProviderAdapter(Provider):
     def _token_count(value: Any) -> int | None:
         return value if type(value) is int and value >= 0 else None
 
+    @staticmethod
+    def _http_error(response: httpx.Response, *, connection: bool = False) -> ProviderError:
+        """Expose only fixed diagnostic tokens, never arbitrary upstream text.
+
+        Provider messages can echo credentials, prompts, headers or URLs. Even
+        error.type/code/param are untrusted, so accept only known literal values.
+        """
+        prefix = "Connection test returned HTTP" if connection else "Provider returned HTTP"
+        message = f"{prefix} {response.status_code}"
+        permitted = {
+            "type": {"upstream_error", "api_error", "invalid_request_error", "authentication_error",
+                     "permission_error", "not_found_error", "rate_limit_error", "server_error",
+                     "overloaded_error", "insufficient_quota"},
+            "code": {"upstream_error", "invalid_api_key", "model_not_found", "unsupported_parameter",
+                     "invalid_parameter", "context_length_exceeded", "insufficient_quota",
+                     "rate_limit_exceeded", "permission_denied", "content_policy_violation"},
+            "param": {"model", "messages", "temperature", "top_p", "max_tokens",
+                      "max_completion_tokens", "seed", "stream", "stream_options", "response_format"},
+        }
+        details = []
+        try:
+            # Streaming callers read a bounded error body before using this helper.
+            payload = response.json() if len(response.content) <= 16384 else None
+            error = payload.get("error") if isinstance(payload, dict) else None
+            if isinstance(error, dict):
+                for field, allowed in permitted.items():
+                    value = error.get(field)
+                    if isinstance(value, str) and value in allowed:
+                        details.append(f"{field}={value}")
+        except (ValueError, httpx.ResponseNotRead):
+            pass
+        if details:
+            message += " [" + "; ".join(details) + "]"
+        return ProviderError(message, response.status_code)
+
     async def generate(self, prompt: str, parameters: dict | None = None) -> dict[str, Any]:
         try:
             async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=False) as client:
@@ -70,7 +105,7 @@ class ProviderAdapter(Provider):
                           **(parameters or {})},
                 )
             if response.is_error or response.is_redirect:
-                raise ProviderError(f"Provider returned HTTP {response.status_code}", response.status_code)
+                raise self._http_error(response)
             payload = response.json()
             content = payload["choices"][0]["message"]["content"]
             if not isinstance(content, str):
@@ -105,7 +140,7 @@ class ProviderAdapter(Provider):
             if response.status_code in {404, 405, 501}:
                 raise UnsupportedOperation("This endpoint does not support model listing; register model identifiers manually", response.status_code)
             if response.is_error or response.is_redirect:
-                raise ProviderError(f"Connection test returned HTTP {response.status_code}", response.status_code)
+                raise self._http_error(response, connection=True)
             payload = response.json()
             if not isinstance(payload.get("data"), list):
                 raise ProviderError("Provider model list has an unsupported format")
@@ -126,7 +161,14 @@ class ProviderAdapter(Provider):
                           **(parameters or {}), "stream": True},
                 ) as response:
                     if response.is_error or response.is_redirect:
-                        raise ProviderError(f"Provider returned HTTP {response.status_code}", response.status_code)
+                        # A malicious upstream must not force an unbounded body read.
+                        body = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            body.extend(chunk[:16385 - len(body)])
+                            if len(body) > 16384:
+                                break
+                        bounded = httpx.Response(response.status_code, content=bytes(body))
+                        raise self._http_error(bounded)
                     async for line in response.aiter_lines():
                         if not line.startswith("data:"):
                             continue

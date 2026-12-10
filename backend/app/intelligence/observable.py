@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from itertools import combinations
 from statistics import mean
 import json
+from decimal import Decimal
 import unicodedata
 import re
 
@@ -23,10 +24,22 @@ def diff(a: str, b: str) -> dict:
         return set(re.findall(r"\w+", unicodedata.normalize("NFC", text).casefold()))
     left, right = tokens(a), tokens(b)
     union = left | right
+    def reject_constant(_value):
+        raise ValueError("Non-finite JSON constant")
+    def json_equal(left, right):
+        # Both JSON number forms parse as Decimal; booleans stay distinct.
+        if type(left) is not type(right):
+            return False
+        if isinstance(left, dict):
+            return left.keys() == right.keys() and all(json_equal(left[key], right[key]) for key in left)
+        if isinstance(left, list):
+            return len(left) == len(right) and all(json_equal(a, b) for a, b in zip(left, right))
+        return left == right
     canonical_equal = None
     try:
-        canonical_equal = json.loads(a) == json.loads(b)
-    except (ValueError, TypeError):
+        parse = lambda text: json.loads(text, parse_constant=reject_constant, parse_int=Decimal, parse_float=Decimal)
+        canonical_equal = json_equal(parse(a), parse(b))
+    except (ValueError, TypeError, RecursionError):
         pass
     return {"lexical_similarity": len(left & right) / len(union) if union else 1,
             "only_in_a": sorted(left - right), "only_in_b": sorted(right - left),
@@ -101,15 +114,31 @@ def comparisons(db: Session, experiment: Experiment, model_ids: list[int]) -> di
         grouped[(row.case_id, row.repetition, row.prompt_variant)].append(row)
     pairs = []
     for (case_id, repetition, variant), group in grouped.items():
+        group.sort(key=lambda run: model_ids.index(run.model_id))
         for a,b in combinations(group,2):
-            pairs.append({"case_id":case_id,"case_name":a.benchmark_case.name,"repetition":repetition,"variant":variant,
-                          "model_a":a.model.name,"model_b":b.model.name,"response_a":a.response,"response_b":b.response,
+            snapshot = a.response_metadata.get("case_snapshot", {})
+            pairs.append({"case_id":case_id,"case_name":snapshot.get("name", a.benchmark_case.name),
+                          "prompt":snapshot.get("prompt", a.benchmark_case.prompt),"repetition":repetition,"variant":variant,
+                          "run_a_id":a.id,"run_b_id":b.id,"model_a_id":a.model_id,"model_b_id":b.model_id,
+                          "model_a":a.response_metadata.get("model_snapshot", {}).get("name", a.model.name),
+                          "model_b":b.response_metadata.get("model_snapshot", {}).get("name", b.model.name),"response_a":a.response,"response_b":b.response,
                           "score_a":a.score,"score_b":b.score,"status_a":a.status,"status_b":b.status,
+                          "error_a":a.error,"error_b":b.error,
                           "diff":diff(a.response,b.response) if a.response is not None and b.response is not None else None})
     return {"experiment_id":experiment.id, "comparisons":pairs,
             "model_summaries":[{"model_id":mid,"model_name":next((r.model.name for r in rows if r.model_id==mid),str(mid)),
                                 **model_summary([r for r in rows if r.model_id==mid])} for mid in model_ids],
             "methodology":"Matched case, prompt variant, repetition, and experiment. Lexical overlap is not semantic evaluation."}
+
+
+def run_signature(experiment: Experiment, category: str | None = None) -> set[tuple]:
+    """Expected recorded matrix from immutable cases, variants, and repetitions."""
+    snapshot = experiment.execution_parameters
+    return {(case["id"], repetition, variant)
+            for case in snapshot.get("cases", []) if category is None or case["category"] == category
+            for repetition in range(1, experiment.repetitions + 1)
+            for variant in ["original"] + [f"variation_{i + 1}" for i, _ in
+                enumerate(snapshot.get("prompt_variations", {}).get(str(case["id"]), []))]}
 
 
 def optimize(db: Session, experiment: Experiment, category: str, min_quality: float | None,
@@ -120,7 +149,10 @@ def optimize(db: Session, experiment: Experiment, category: str, min_quality: fl
         groups[row.model_id].append(row)
     candidates, excluded = [], []
     signatures = [{(r.case_id,r.repetition,r.prompt_variant) for r in group} for group in groups.values()]
-    if signatures and any(signature!=signatures[0] for signature in signatures):
+    expected = run_signature(experiment, category)
+    if not expected:
+        return {"recommendations":[],"excluded":[],"notice":"No recorded cases match this category."}
+    if set(groups) != set(experiment.model_ids) or any(signature != expected for signature in signatures):
         return {"recommendations":[],"excluded":[],"notice":"Incomplete matched run matrix; wait for all models to finish the same cases."}
     for mid,group in groups.items():
         stats = model_summary(group)
@@ -133,6 +165,7 @@ def optimize(db: Session, experiment: Experiment, category: str, min_quality: fl
         elif min_quality is not None and quality < min_quality: reason = "Below minimum quality"
         elif max_cost is not None and (cost is None or cost>max_cost): reason = "Unknown cost or over budget"
         elif priorities.get("cost",0)>0 and cost is None: reason = "Cost priority requires known pricing and token usage"
+        elif priorities.get("latency",0)>0 and stats["mean_latency_ms"] is None: reason = "Latency priority requires measured latency"
         if reason: excluded.append({**item,"reason":reason})
         else: candidates.append(item)
     scales = {"quality":("mean_score",True),"cost":("mean_cost_per_run",False),
@@ -171,7 +204,9 @@ def regression_history(db: Session, minimum_samples: int=3) -> dict:
             if key in previous:
                 baseline,old = previous[key]
                 signatures = lambda rr: {(r.case_id,r.repetition,r.prompt_variant) for r in rr}
-                if len(group)>=minimum_samples and len(old)>=minimum_samples and signatures(group)==signatures(old):
+                expected = run_signature(experiment)
+                if (expected and len(group)>=minimum_samples and len(old)>=minimum_samples
+                        and signatures(group)==signatures(old)==expected):
                     a,b = model_summary(old),model_summary(group)
                     changes = []
                     if a["mean_score"] is not None and b["mean_score"] is not None and a["mean_score"]-b["mean_score"]>=10:

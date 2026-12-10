@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -26,9 +26,34 @@ describe('Workspace surfaces', () => {
     emptyWorkspace();
     renderApp();
     expect(await screen.findByText('No experiments yet')).toBeInTheDocument();
+    expect(screen.queryByRole('note', { name: 'Demo limitations' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Backend is not deployed|not a connected backend/i)).not.toBeInTheDocument();
     expect(screen.getByText('No synthetic scores are shown.', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Configure provider' })).toBeInTheDocument();
+  });
+
+  it('keeps backend-free preview claims out of every connected Local destination and introduction', async () => {
+    emptyWorkspace();
+    vi.spyOn(api, 'providers').mockResolvedValue([]);
+    vi.spyOn(api, 'models').mockResolvedValue([]);
+    vi.spyOn(api, 'suites').mockResolvedValue([]);
+    vi.spyOn(api, 'arenaExperiments').mockResolvedValue([]);
+    const user = renderApp();
+    await screen.findByText('No experiments yet');
+    for (const name of ['Overview', 'Providers', 'Models', 'Benchmark Lab', 'Model DNA', 'Experiment history',
+      'Intelligence surfaces', 'Persian Benchmark', 'Response Diff', 'Blind Arena', 'AI Autopsy', 'Cost Optimizer', 'Regression Monitor', 'Community', 'Settings']) {
+      await user.click(within(screen.getByRole('complementary', { name: 'Workspace navigation' })).getByRole('button', { name, exact: true }));
+      expect(screen.getByRole('heading', { name, level: 1, exact: true })).toBeInTheDocument();
+      expect(screen.queryByText(/Backend is not deployed|no backend|not connected to analysis APIs|not a connected backend|no providers connected in this preview/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('note', { name: 'Demo limitations' })).not.toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('button', { name: 'About PULSE & the maker' }));
+    const intro = screen.getByRole('dialog');
+    expect(intro).toHaveTextContent('Your workspace. Your backend.');
+    expect(intro).toHaveTextContent('This edition uses your configured backend.');
+    expect(intro).not.toHaveTextContent(/no backend|not connected|Pages|not deployed|No model calls, saved data/i);
+    expect(screen.queryByRole('button', { name: 'About this demo' })).not.toBeInTheDocument();
   });
 
   it('renders API errors and keeps the access form reachable', async () => {
@@ -40,6 +65,36 @@ describe('Workspace surfaces', () => {
     await user.click(screen.getByRole('button', { name: 'Workspace access' }));
     expect(screen.getByRole('dialog', { name: 'Workspace access' })).toBeInTheDocument();
     expect(screen.getByLabelText('Workspace token')).toBeInTheDocument();
+  });
+
+  it('turns a real 401 into a bilingual unlock step and recovers with memory-only access without replaying actions', async () => {
+    const calls: { path: string; method?: string; token: string | null }[] = [];
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (input: string, options?: RequestInit) => {
+      const token = new Headers(options?.headers).get('X-Pulse-Admin-Token');
+      calls.push({ path: input, method: options?.method, token });
+      const body = token === 'valid-fixture-token' ? input.includes('overview') ? {
+        providers_count: 0, models_count: 0, experiments_count: 0, runs_count: 0,
+        mean_latency_ms: null, total_estimated_cost: null, recent_experiments: [], recent_alerts: [], notice: 'Only observed metrics are available.',
+      } : [] : { detail: 'private server rejection, never display' };
+      return new Response(JSON.stringify(body), { status: token === 'valid-fixture-token' ? 200 : 401 });
+    }));
+    const user = renderApp();
+    expect(await screen.findByRole('heading', { name: 'Unlock your local workspace', level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText('Could not load this surface')).not.toBeInTheDocument();
+    expect(screen.queryByText(/private server rejection/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'تغییر زبان به فارسی' }));
+    expect(screen.getByRole('heading', { name: 'ورود به فضای کاری محلی' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'وارد کردن توکن فضای کاری' }));
+    expect(screen.getByLabelText('توکن فضای کاری')).toHaveFocus();
+    await user.type(screen.getByLabelText('توکن فضای کاری'), 'wrong-fixture-token');
+    await user.click(screen.getByRole('button', { name: 'اعمال دسترسی' }));
+    expect(await screen.findByText('سرور این توکن را نپذیرفت. مقدار PULSE_ADMIN_TOKEN همین سرور را بررسی و دوباره وارد کنید.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'وارد کردن توکن فضای کاری' }));
+    await user.type(screen.getByLabelText('توکن فضای کاری'), 'valid-fixture-token');
+    await user.click(screen.getByRole('button', { name: 'اعمال دسترسی' }));
+    expect(await screen.findByText('هنوز آزمایشی وجود ندارد')).toBeInTheDocument();
+    expect(calls.every(call => !call.method || call.method === 'GET')).toBe(true);
+    expect(localStorage.length + sessionStorage.length).toBe(0);
   });
 
   it('navigates to the provider empty state and provider form', async () => {
@@ -54,17 +109,17 @@ describe('Workspace surfaces', () => {
     expect(screen.getByLabelText('API key')).toHaveAttribute('type', 'password');
   });
 
-  it('does not pretend an unfinished advanced UI is implemented', async () => {
+  it('connects the local arena selector but does not create a session automatically', async () => {
     emptyWorkspace();
+    vi.spyOn(api, 'arenaExperiments').mockResolvedValue([]);
+    const start = vi.spyOn(api, 'startArena');
     const user = renderApp();
     await screen.findByText('No experiments yet');
     await user.click(screen.getByRole('button', { name: 'Blind Arena' }));
-    expect(screen.getByRole('complementary', { name: 'Blind Arena availability' })).toHaveTextContent('UI preview · not connected to analysis APIs');
-    expect(screen.getByRole('button', { name: 'Prefer A', exact: true })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Prefer B', exact: true })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: '03 Reveal', exact: true }));
-    expect(screen.getByRole('heading', { name: 'Reveal only after a recorded vote.' })).toBeInTheDocument();
-    expect(screen.getAllByText('Identity withheld')).toHaveLength(2);
+    expect(await screen.findByText('No finished multi-model experiment is available.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start blind review' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Prefer A', exact: true })).not.toBeInTheDocument();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it('removes already-rendered private query data when workspace access changes', async () => {
@@ -126,7 +181,7 @@ describe('Persian local workspace', () => {
     await screen.findByText(suite.name);
     expect(screen.getByText(suite.description)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'اجرای آزمایش', exact: true }));
-    await user.click(screen.getByRole('button', { name: 'مجموعه جدید' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'مجموعه جدید', exact: true }));
     await user.type(screen.getByLabelText('نام مجموعه'), 'Authored suite');
     await user.type(screen.getByLabelText('توضیحات'), 'Authored description');
     await user.type(screen.getByLabelText('نام مورد'), 'Authored case');
@@ -136,6 +191,53 @@ describe('Persian local workspace', () => {
     expect(save).toHaveBeenCalledWith({ name: 'Authored suite', description: 'Authored description', cases: [{ name: 'Authored case', category: 'general', prompt: 'پرسش کاربر بدون ترجمه', expected_answer: null, evaluation_method: 'none', evaluation_criteria: null, language: 'fa' }] }, expect.anything());
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('distinguishes catalog access from verified generation', async () => {
+    emptyWorkspace();
+    vi.spyOn(api, 'providers').mockResolvedValue([provider]);
+    const check = vi.spyOn(api, 'testProvider').mockResolvedValue({ ok: true, models: ['exact-model-id'], message: 'Model listing succeeded; generation capabilities are not yet verified' });
+    const user = renderApp();
+    await screen.findByText('No experiments yet');
+    await user.click(screen.getByRole('button', { name: 'Providers', exact: true }));
+    await screen.findByRole('heading', { name: provider.name });
+    await user.click(screen.getByRole('button', { name: 'Test connection' }));
+    expect(await screen.findByText('Catalog reachable · 1 models')).toBeInTheDocument();
+    expect(screen.getByText('Model listing succeeded; generation capabilities are not yet verified')).toBeInTheDocument();
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('verified', { exact: true })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'تغییر زبان به فارسی' }));
+    expect(screen.getByText('دریافت فهرست مدل‌ها موفق بود؛ توانایی تولید پاسخ هنوز تأیید نشده است')).toBeInTheDocument();
+  });
+
+  it('submits explicit streaming/output limits and preserves ordinary defaults independently of interface language', async () => {
+    emptyWorkspace();
+    vi.spyOn(api, 'models').mockResolvedValue([model]);
+    vi.spyOn(api, 'suites').mockResolvedValue([suite]);
+    const run = vi.spyOn(api, 'createExperiment').mockRejectedValue(new Error('Controlled fixture: no request was sent'));
+    const user = renderApp();
+    await screen.findByText('No experiments yet');
+    await user.click(screen.getByRole('button', { name: 'Benchmark Lab', exact: true }));
+    await screen.findByText(suite.name);
+    await user.click(screen.getByRole('button', { name: /Run this suite/ }));
+    expect(screen.getByLabelText('Response mode', { exact: false })).toHaveValue('standard');
+    expect(screen.getByLabelText('Maximum output tokens (optional)', { exact: false })).toHaveValue(null);
+    await user.selectOptions(screen.getByLabelText('Response mode', { exact: false }), 'stream');
+    await user.type(screen.getByLabelText('Maximum output tokens (optional)', { exact: false }), '32');
+    await user.click(screen.getByRole('button', { name: 'تغییر زبان به فارسی' }));
+    expect(screen.getByLabelText('روش دریافت پاسخ', { exact: false })).toHaveValue('stream');
+    expect(screen.getByText('استریم زمان تا اولین متن را اندازه می‌گیرد. مصرف توکن و هزینهٔ تخمینی در این مبدل نامشخص می‌مانند.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'شروع آزمایش', exact: true }));
+    expect(run).toHaveBeenLastCalledWith({ suite_id: 1, model_ids: [1], repetitions: 1, stream: true, request_parameters: { max_tokens: 32 } }, expect.anything());
+    await screen.findByText('Controlled fixture: no request was sent');
+    expect(run).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'بستن پنجره' }));
+    await user.click(screen.getByRole('button', { name: 'اجرای آزمایش', exact: true }));
+    expect(screen.getByLabelText('روش دریافت پاسخ', { exact: false })).toHaveValue('standard');
+    expect(screen.getByLabelText('سقف توکن خروجی (اختیاری)', { exact: false })).toHaveValue(null);
+    await user.click(screen.getByRole('button', { name: 'شروع آزمایش', exact: true }));
+    expect(run).toHaveBeenLastCalledWith({ suite_id: 1, model_ids: [1], repetitions: 1, stream: false, request_parameters: {} }, expect.anything());
+    expect(run).toHaveBeenCalledTimes(2);
   });
 
   it('shows translated persisted statuses and preserves record identities in history', async () => {

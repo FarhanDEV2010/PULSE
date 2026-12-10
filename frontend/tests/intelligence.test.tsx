@@ -30,7 +30,7 @@ for (const preview of [true, false]) {
       expect(container.querySelector('.intelligence-grid')).toBeNull();
       expect(container.querySelector('input, textarea, form')).toBeNull();
       const boundary = screen.getByRole('complementary', { name: `${name} availability` });
-      expect(boundary).toHaveTextContent(preview ? 'Static preview · no backend' : 'UI preview · not connected to analysis APIs');
+      expect(boundary).toHaveTextContent(preview ? 'Static preview · no backend' : 'Methodology guide · no analysis is run here');
       expect(fetch).not.toHaveBeenCalled();
       expect(localStorage.length).toBe(0);
       expect(sessionStorage.length).toBe(0);

@@ -10,27 +10,31 @@ This inventory distinguishes implemented API behavior from browser availability.
 | Providers | `GET/POST /providers`, `POST /providers/{id}/test`, `POST /providers/{id}/models/refresh` | Add/list/test in UI; refresh returns identifiers, does not register them automatically |
 | Models | `GET/POST /models`, `GET /models/{id}/dna` | Registry and DNA UI, CLI list; capabilities/prices must be explicitly supplied |
 | Suites | `GET/POST /benchmarks`, `GET /benchmarks/{id}` | UI creates a suite with one initial case and explicit English/Persian language metadata (default English); API/CLI accept multi-case/language-rich content |
-| Experiments | `POST /experiments`, `GET /experiments`, `GET /experiments/{id}`, `POST /experiments/{id}/cancel` | UI launch/repetitions/history/latency-status summary; CLI list/detail; cancellation and advanced request settings API-only |
-| Conditions | `request_parameters`, `stream`, `prompt_variations` in experiment creation | API allows bounded `temperature`, `top_p`, `max_tokens`, `seed`; no UI editors yet |
+| Experiments | `POST /experiments`, `GET /experiments`, `GET /experiments/{id}`, `POST /experiments/{id}/cancel` | UI launch/repetitions/response mode/optional output-token limit/history/latency-status summary; CLI list/detail; cancellation API-only |
+| Conditions | `request_parameters`, `stream`, `prompt_variations` in experiment creation | UI selects standard or streaming and optional bounded `max_tokens`; `temperature`, `top_p`, `seed` and prompt variations remain API-only |
 | Exports | `GET /models/{id}/export?format=json\|csv`, `GET /experiments/{id}/report.pdf` | CLI JSON/CSV; no UI download controls; PDF is a minimal summary |
 | Access | Shared token gate and process-local rate limiter | UI Workspace access/Settings; CLI token environment variable |
 
-OpenAI, DeepSeek and generic OpenAI-compatible adapters share configurable chat-completions/catalog transport. No hardcoded model catalog, inference prefix or pricing is assumed. A model-list connection test is not generation verification. Streaming collects SSE text internally in the worker; there is no browser live-token stream. Provider adapter interfaces are extensibility points, not support for arbitrary non-compatible protocols.
+OpenAI, DeepSeek and generic OpenAI-compatible adapters share configurable chat-completions/catalog transport. No hardcoded model catalog, inference prefix or pricing is assumed. A model-list connection test is not generation verification. Response mode is an explicit recorded choice; there is no automatic mode-changing retry. Streaming collects SSE text internally in the worker and measures time to first text; there is no browser live-token stream, and token usage/cost remain unknown in the streaming adapter. HTTP diagnostics expose only allowlisted error type/code/parameter literals, never arbitrary upstream messages. Provider adapter interfaces are extensibility points, not support for arbitrary non-compatible protocols.
 
-## Implemented analysis APIs, unfinished analysis UI
+## Connected Local intelligence and analysis APIs
 
-| API | Actual behavior |
+The normal Local/Compose browser uses saved workspace evidence for these tools. Opening a tool never launches inference. Queries have no polling, automatic retry, or focus/reconnect/mount refetch; explicit refresh/reload controls remain available. Authored prompts and outputs are displayed as text, unchanged by the interface language. Pages remains separate and mounts only methodology guides.
+
+| API | Actual behavior and Local browser |
 | --- | --- |
-| `POST /comparisons` | Matched persisted responses, reference scores, lexical/literal/JSON differences; no semantic judge |
-| `POST /optimizer?experiment_id=...` | Category-based observed candidate ranking with explicit quality/budget/weight conditions |
-| `GET /regressions?minimum_samples=3` | Comparable snapshot history with fixed descriptive thresholds; no automated monitoring delivery |
-| `GET /runs/{id}/autopsy` | Stored prompt/output and deterministic failure evidence, explicitly unverified possible explanations |
-| `GET /experiments/{id}/adaptive-suggestions` | Recommendation-only follow-up templates based on observed failure labels |
-| `POST /arena/sessions` | Two selected run IDs, randomized A/B, model fields withheld in the session payload before voting |
-| `GET /arena/sessions/{id}`, `POST /arena/sessions/{id}/vote` | Persisted session and single vote/reveal workflow |
-| `GET /arena/experiments/{id}/statistics` | Session counts, run-pair preferences, self-reported confidence mean |
+| `POST /comparisons` | Response Diff: select a finished experiment and distinct models; match case, prompt variant and repetition; literal/lexical/JSON differences and reference scores, not semantic judging |
+| `POST /optimizer?experiment_id=...` | Cost Optimizer: explicit category, quality floor, mean-USD/run budget and finite non-negative weights (at least one positive); complete matrix for all experiment models; changed filters clear the previous ranking; unknown cost is not zero |
+| `GET /regressions?minimum_samples=3` | Regression Monitor: explicit one-time read of compatible snapshot history and fixed descriptive thresholds; no background monitor, notifications or significance test |
+| `GET /runs/{id}/autopsy` | AI Autopsy: select a stored run; snapshot prompt/output and deterministic failure evidence, explicitly unverified possible explanations |
+| `GET /experiments/{id}/adaptive-suggestions` | Recommendation-only follow-up in Autopsy; never creates cases or runs automatically |
+| `GET /arena/experiments`, `POST /arena/sessions/start` | Blind Arena: a reduced experiment list without model snapshots; server-selected successful matched pair, random A/B order, model fields withheld before a vote |
+| `POST /arena/sessions` | API-only alternative with two explicitly selected matched run IDs; not used by the blind browser flow |
+| `GET /arena/experiments/{id}/sessions`, `GET /arena/sessions/{id}`, `POST /arena/sessions/{id}/vote` | Open saved reviews and single-vote/reveal workflow; `skip` records no preference; this is presentation-level blinding, not evaluator isolation |
+| `GET /arena/experiments/{id}/statistics` | Recorded session totals in UI are randomized display-position votes, not model rankings; API additionally exposes run-pair preferences and self-reported confidence mean |
+| `GET /benchmarks`, `GET /experiments/{id}` | Persian Benchmark: suites declaring Persian case metadata and stored outcomes selected by immutable experiment metadata; no representative-corpus or universal language score |
 
-Persian Benchmark, Response Diff, Blind Arena, AI Autopsy, Cost Optimizer, Regression Monitor and Community now have distinct, interactive evidence-bound methodology guides in both browser targets. These guides do not fetch runs, execute analysis, generate findings, or replace the connected clients still needed for the analysis APIs. **Settings is implemented only as a workspace access form.** Adding more data alone does not finish those analysis UI surfaces. Experiments display run summaries, not a full evidence/response editor; use the detail API/CLI for complete outputs and snapshots.
+Community remains a publication-boundary guide with publishing unavailable in both targets. **Settings is implemented only as a workspace access form.** The normal experiment-history dialog still displays run summaries, not a full evidence editor; the connected tools expose selected stored outputs, while detail API/CLI remain available for complete snapshots.
 
 ## Operational components
 
@@ -49,7 +53,7 @@ These components do not imply locally verified Docker/PostgreSQL/Redis runtime; 
 - Public report publishing, anonymization, community moderation or public leaderboard. `PublicReport`, `Dataset` and `PricingRecord` schema records alone are not finished workflows; suite `is_public` does not expose an unauthenticated publishing endpoint.
 - AI/semantic/factual judging, automated root-cause diagnosis, hidden reasoning collection, significance-tested regressions or general intelligence ranking.
 - Representative/validated Persian benchmark corpus; full Persian PDF typography; polished rich report authoring.
-- Live-provider certification or a paid-provider end-to-end test suite. No live-provider requests were made in the recorded verification.
+- Live-provider certification or a paid-provider end-to-end test suite. An operator-approved short local gateway diagnostic is recorded separately in [verification](VERIFICATION.md#operator-approved-local-provider-diagnostic); it is not general compatibility, billing or model-identity certification.
 - Multi-browser end-to-end/accessibility/security audits, supply-chain certification, TLS provisioning, or production availability guarantees.
 
 Future work should extend the measured core and keep unknowns explicit rather than populate unfinished pages with fabricated data.

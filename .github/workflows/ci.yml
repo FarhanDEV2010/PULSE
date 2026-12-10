@@ -70,6 +70,11 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Test Local UI with isolated API fixtures, including access recovery
+        run: npm run test:e2e:local
+        working-directory: frontend
 
   containers:
     runs-on: ubuntu-latest
