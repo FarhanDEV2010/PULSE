@@ -10,7 +10,7 @@
 | Compose | `http://127.0.0.1:8080/` | Nginx → FastAPI, PostgreSQL persistence and a separate worker receiving experiment IDs through Redis |
 | Pages | [Public interface tour](https://farhandev2010.github.io/PULSE/) | Static methodology/appearance preview; backend-unavailable notice is correct, no credentials, storage or inference |
 
-Start Local with the [README instructions](../README.md#run-locally). A running development server uses the source working tree; an older public Pages site does not show unpublished changes. Do not use `vite preview` as a substitute for the Local API proxy.
+Start Local with the [README instructions](../README.md#run-locally). A running development server uses the source working tree; Pages shows only the successfully deployed static revision, not your Local workspace. Check the [release record](VERIFICATION.md) when comparing versions. Do not use `vite preview` as a substitute for the Local API proxy.
 
 ## Protect your workspace first
 
@@ -27,7 +27,7 @@ Start Local with the [README instructions](../README.md#run-locally). A running 
 1. Switch English ↔ فارسی; confirm document direction, navigation, dialogs and wrapping. Authored prompts, identifiers and responses must not be translated.
 2. Switch dark/light. Check readable navigation, body copy, forms, evidence tables and chart labels. Resize to mobile; the page should fit, with intentional horizontal scrolling confined to wide tables/code panes.
 3. Open **About PULSE & the maker / دربارهٔ PULSE و سازنده** near the page footer. Check the creator profile, optional Star/Follow invitations and dismissible introduction. On Local, its boundary explains the configured backend, not a disconnected static demo.
-4. Use Tab/Shift+Tab and Escape. Dialogs should retain focus and return it when closed. Pause decorative motion from the toolbar or enable the OS reduced-motion preference; social border/icon/sheen motion should respect it.
+4. Use Tab/Shift+Tab and Escape. Dialogs should retain focus and return it when closed. Star and Follow should take turns with a restrained scale emphasis; hovering/focusing either pauses the pair. Pause decorative motion from the toolbar or enable the OS reduced-motion preference; the scale, border, icon and sheen must respect it.
 5. Inspect the [README](../README.md), six [safe static screenshots](assets/README.md) and [collaboration credits](../README.md#people-and-collaboration). Farhan is the creator/maintainer; Claude is the AI development collaborator. GitHub's automatic Contributors graph is based on actual commit attribution and is not modified through the README.
 
 Ordinary profile/support links open external sites **only when clicked**; do not click them if you want to keep this review entirely local.

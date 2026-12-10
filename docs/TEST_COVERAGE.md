@@ -79,9 +79,9 @@ The [verification record](VERIFICATION.md) distinguishes the earlier connected-e
 
 ## Not verified here
 
-- Docker image builds/startup, current Compose/Nginx readiness, real PostgreSQL migrations and Redis worker runtime: executables/services are unavailable on this host. Static checks and an older remote CI pass do not verify the current uncommitted tree.
+- Docker image builds/startup, Compose/Nginx readiness, real PostgreSQL migrations and Redis worker runtime were not checked **locally**: executables/services are unavailable on this host. The source release's [remote CI run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609651342) did pass Python 3.12/3.13, PostgreSQL migrations and disposable Compose/proxy startup, but caught a real 320 px English heading overflow in 2/7 Local browser tests. The correction retains strict no-overflow assertions and adds an explicit wrapping check; follow-up results belong to the [release record](VERIFICATION.md#connected-tools-access-recovery-and-readability-publication). Startup success does not verify Redis crash recovery.
 - Broad live-provider compatibility, billing, endpoint TLS/egress security, independent model identity, statistical significance or quality rankings.
 - Browser engines beyond installed Chrome, real-device touch behavior, a full assistive-technology audit or all possible authored-content lengths.
 - Durability under process/worker crashes, acknowledged queue retry/recovery, production load and multi-user isolation. Those are not implied by the implemented single-workspace features.
 
-No new paid/provider call, automatic retry/fallback, commit, push or publication is part of this polish verification. Earlier limited operator-approved generation diagnostics are recorded separately in [VERIFICATION.md](VERIFICATION.md).
+No new paid/provider call or automatic retry/fallback was part of the polish checks or subsequent GitHub/Pages publication. Earlier limited operator-approved generation diagnostics are recorded separately in [VERIFICATION.md](VERIFICATION.md). The [Pages workflow](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609649750) published the static source release and passed all 13 browser tests before and after deployment; this remains separate from the Local browser CI failure and its follow-up correction.

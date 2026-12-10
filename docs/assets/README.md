@@ -1,6 +1,6 @@
 # Public interface assets
 
-These images are real browser captures of PULSE's **frontend-only Pages build from the current working tree**. They are not product mockups, model results, a live backend deployment or evidence that the published demo already contains these changes.
+These images are real browser captures of PULSE's **frontend-only Pages build**. They are not product mockups, model results or a live backend deployment. Capture alone does not establish publication; the [release verification record](../VERIFICATION.md) identifies the actually published revision and checks.
 
 ## Provenance
 

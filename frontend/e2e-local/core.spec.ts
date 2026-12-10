@@ -66,6 +66,11 @@ async function audit(page: Page, reflow = true) {
   expect(violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([]);
   if (reflow) for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
+    // Windows font metrics hid a narrow English heading overflow that Linux
+    // Chromium caught. Require actual wrapping, not clipped content or tolerance.
+    if (width <= 580 && await page.locator('.page-heading').count()) {
+      await expect(page.locator('.page-heading')).toHaveCSS('flex-wrap', 'wrap');
+    }
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), { message: `${width}px` }).toBe(true).catch(async error => {
       console.log(await page.evaluate(() => Array.from(document.querySelectorAll('main *, .topbar *')).map(element => { const r = element.getBoundingClientRect(); return { tag: element.tagName, class: element.getAttribute('class'), left: r.left, right: r.right, width: r.width, scroll: element.scrollWidth }; }).filter(box => box.width && (box.right > innerWidth + 1 || box.left < -1)).slice(0, 20)));
       throw error;

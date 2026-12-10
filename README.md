@@ -19,7 +19,7 @@ Ask better questions. Record the conditions. Keep the evidence in view.
 
 <p align="center"><em>A real interface, not a fabricated dashboard. This image is the static Pages preview; dashes are intentional, and the signal sculpture is conceptual.</em></p>
 
-> **Two editions, one clear boundary.** [GitHub Pages](https://farhandev2010.github.io/PULSE/) is a frontend-only interface tour: no backend, provider calls, credential forms, visitor storage or invented measurements. **Local / Compose** connects to your own backend and persists your real workspace. Screenshots show this working tree, which may be newer than the published demo.
+> **Two editions, one clear boundary.** [GitHub Pages](https://farhandev2010.github.io/PULSE/) is a frontend-only interface tour: no backend, provider calls, credential forms, visitor storage or invented measurements. **Local / Compose** connects to your own backend and persists your real workspace. The gallery captures the reviewed static interface; [release-specific deployment evidence](docs/VERIFICATION.md#connected-tools-access-recovery-and-readability-publication) identifies what was published.
 
 ## Why PULSE?
 
@@ -72,7 +72,7 @@ The API implementations are not claims of provider compatibility, statistical va
 
 ## Frontend-only GitHub Pages demo
 
-**Published demo:** [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/) — [successful build, deployment and live-browser verification](https://github.com/FarhanDEV2010/PULSE/actions/runs/48324149888).
+**Published demo:** [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/) — [successful build, deployment and 13-test live-browser verification](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609649750).
 
 The Pages target is a **static interface preview**, not a deployed PULSE backend. It displays a permanent backend-not-deployed notice, no real or simulated measurements, no credential forms, and disabled server actions. The API client also refuses requests in this build. Local and Compose builds retain their existing backend-connected behavior.
 
@@ -129,7 +129,7 @@ cd backend
 
 In another terminal: `cd frontend && npm ci --no-audit --no-fund && npm run dev`.
 
-Open **http://127.0.0.1:5173**. API schema/docs: **http://127.0.0.1:8000/docs**. Select **Workspace access** in the UI and enter `PULSE_ADMIN_TOKEN` from your private `.env`; this is **not** an inference-provider key. The token stays only in tab memory and must be re-entered after a reload.
+Open **http://127.0.0.1:5173**. API schema/docs: **http://127.0.0.1:8000/docs**. If the server requires access, choose **Enter workspace token** on the unlock screen (or **Workspace access** in the toolbar) and enter `PULSE_ADMIN_TOKEN` from your private `.env`; this is **not** an inference-provider key. A rejected token gets its own message instead of a generic load failure. The token stays only in tab memory and must be re-entered after a reload; applying access never replays a failed experiment or provider action.
 
 `setup_env.py` refuses to overwrite an existing `.env`. It preserves an existing environment/local encryption key where unambiguous; `--encryption-key-file PATH` explicitly selects one. Back up that key separately. **Do not generate a replacement key for an existing encrypted database.** If migration says `table ... already exists`, stop: follow the [non-destructive SQLite adoption procedure](docs/DEPLOYMENT.md#existing-unversioned-sqlite-databases), not `stamp head` or database deletion.
 
@@ -202,9 +202,9 @@ npm run build
 - Backend tests forbid unmocked provider HTTP. CLI redirect tests use a loopback-only server.
 - Frontend unit tests exercise API routing/errors, memory-only workspace access/cache clearing, connected stored-evidence tools and honest empty/error surfaces in jsdom. The separate `npm run test:e2e:local` suite runs Chrome/Chromium with intercepted test-only API fixtures; it cannot certify a provider or a real backend.
 - Migration checks use a **disposable temporary SQLite database**, including upgrade/check/downgrade/re-upgrade and authenticated production-mode API startup. The PostgreSQL option is destructive and **only** for a disposable test database; never point it at your workspace.
-- Static deployment checks do not build or start containers. CI includes Python 3.12/3.13, frontend, PostgreSQL migrations and container startup jobs, but their presence is not a claim that a remote run passed.
+- Static deployment checks do not build or start containers. The source release's [CI run](https://github.com/FarhanDEV2010/PULSE/actions/runs/48609651342) passed Python 3.12/3.13, PostgreSQL migrations and container startup, but caught a narrow-screen Local heading overflow in the frontend browser suite. The correction and follow-up results are recorded separately; a successful Pages deployment is not a claim that every CI job passed.
 
-The exact local verification record and unavailable runtime checks are in [VERIFICATION.md](docs/VERIFICATION.md); the [coverage inventory](docs/TEST_COVERAGE.md) maps every implemented surface to its checks. The current local record is **96 backend tests**, **80 frontend unit tests**, **7 Local browser tests** and **13 Pages browser tests**. These are local/mocked checks where stated—not certification of every provider or a new public deployment.
+The exact local and release-specific remote results are in [VERIFICATION.md](docs/VERIFICATION.md); the [coverage inventory](docs/TEST_COVERAGE.md) maps every implemented surface to its checks. The current local record is **96 backend tests**, **80 frontend unit tests**, **7 Local browser tests** and **13 Pages browser tests**. Local/mocked checks are not provider certification; actual static publication is established separately by the Pages workflow and public artifact checks.
 
 ## Documentation and boundaries
 
