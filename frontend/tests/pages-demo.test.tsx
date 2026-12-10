@@ -16,15 +16,17 @@ import { api, setWorkspaceToken } from '../src/services/api';
 
 beforeEach(() => { vi.stubGlobal('fetch', vi.fn()); });
 
-function renderDemo() {
+async function renderDemo(welcome = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
-  return userEvent.setup();
+  const user = userEvent.setup();
+  if (!welcome) await user.click(screen.getByRole('button', { name: 'Explore PULSE' }));
+  return user;
 }
 
 describe('GitHub Pages static demo', () => {
   it('declares the backend unavailable and never mounts workspace queries or forms', async () => {
-    renderDemo();
+    await renderDemo();
     expect(screen.getByRole('note', { name: 'Demo limitations' })).toHaveTextContent('Backend is not deployed');
     expect(screen.getByRole('heading', { name: 'Overview', exact: true })).toBeInTheDocument();
     expect(screen.getAllByText('—')).toHaveLength(4);
@@ -35,7 +37,7 @@ describe('GitHub Pages static demo', () => {
   });
 
   it('keeps every navigation destination readable with mutations and credentials disabled', async () => {
-    const user = renderDemo();
+    const user = await renderDemo();
     const destinations = ['Providers', 'Models', 'Benchmark Lab', 'Model DNA', 'Experiment history',
       'Intelligence surfaces', 'Persian Benchmark', 'Response Diff', 'Blind Arena', 'AI Autopsy',
       'Cost Optimizer', 'Regression Monitor', 'Community', 'Settings'];
@@ -55,7 +57,7 @@ describe('GitHub Pages static demo', () => {
   });
 
   it('keeps appearance and animation controls in tab memory only', async () => {
-    const user = renderDemo();
+    const user = await renderDemo();
     await user.click(screen.getByRole('button', { name: 'Switch to light theme' }));
     expect(document.documentElement.dataset.theme).toBe('light');
     await user.click(screen.getByRole('button', { name: 'Pause animations' }));
@@ -68,7 +70,7 @@ describe('GitHub Pages static demo', () => {
   });
 
   it('filters local navigation and handles empty keyboard selection without a request', async () => {
-    const user = renderDemo();
+    const user = await renderDemo();
     await user.click(screen.getByRole('button', { name: 'Search navigation' }));
     const input = screen.getByRole('combobox', { name: 'Find a page' });
     await user.type(input, 'no-such-surface');
@@ -82,7 +84,7 @@ describe('GitHub Pages static demo', () => {
   });
 
   it('explains dimensions with accessible tabs instead of fabricating scores', async () => {
-    const user = renderDemo();
+    const user = await renderDemo();
     await user.click(screen.getByRole('button', { name: 'Model DNA', exact: true }));
     const latency = screen.getByRole('tab', { name: 'Latency' });
     latency.focus();

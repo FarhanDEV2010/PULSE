@@ -27,6 +27,7 @@ test('Every Intelligence destination has an exclusive workbench instead of a rep
   page.on('request', request => { if (!request.url().startsWith(baseURL!) || request.url().includes('/api/')) unexpected.push(request.url()); });
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await navigate(page, 'Intelligence surfaces');
   await expect(page.locator('.intelligence-grid .intelligence-card')).toHaveCount(7);
   const bodyTexts = new Set<string>();
@@ -50,6 +51,7 @@ test('Intelligence controls explain the correct workflow without running or faki
   const unexpected: string[] = [];
   page.on('request', request => { if (!request.url().startsWith(baseURL!) || request.url().includes('/api/')) unexpected.push(request.url()); });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await navigate(page, 'Persian Benchmark');
   await expect(page.locator('.persian-specimen')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('tab', { name: 'Orthography' }).focus();
@@ -91,6 +93,7 @@ test('All seven Intelligence layouts are accessible in both themes and reflow on
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await page.getByRole('button', { name: 'Switch to light theme' }).click();

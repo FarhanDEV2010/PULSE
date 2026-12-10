@@ -28,7 +28,9 @@ The frontend uses relative `/api/v1` by default. Vite and Nginx preserve that pr
 | --- | --- |
 | `frontend/src/services/api.ts` | Typed JSON requests, readable errors, memory-only workspace token, redirect refusal |
 | `frontend/src/components/WorkspaceAccess.tsx` | Token application/removal and clearing confidential query cache |
-| `frontend/src/App.tsx` | Core configuration/measurement UI; explicit unfinished advanced surfaces |
+| `frontend/src/App.tsx` | Core configuration/measurement UI and Local/Pages routing |
+| `frontend/src/i18n.tsx`, `locales/fa.json` | Memory-only English/Persian React translation context, messages and document language/direction |
+| `frontend/src/components/WelcomeModal.tsx` | Bilingual local creator card; automatic Pages introduction, no remote embeds or profile fetches |
 | `backend/app/api/` | Validation, API resources, projections and binary/text exports |
 | `backend/app/core/` | Settings, shared-token gate, per-process rate limiting, encryption, structured logging |
 | `backend/app/providers/` | Configurable OpenAI-compatible generation, SSE text streaming and catalog transport |

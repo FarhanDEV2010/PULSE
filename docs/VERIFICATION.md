@@ -9,10 +9,10 @@ Commands were run from the repository root unless a working directory is shown. 
 | Check | Result | What it proves |
 | --- | --- | --- |
 | `cd backend; python -m pytest -q` | **48 passed, 1 Starlette/httpx deprecation warning** | Backend API, provider/evaluation/intelligence, CLI transport, deployment-helper and migration-safety tests; provider HTTP is mocked |
-| `cd frontend; npm test` | **6 files, 46 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, six static-preview and Intelligence-guide suites in jsdom; build configuration in Node |
+| `cd frontend; npm test` | **7 files, 52 tests passed** | API routing/error/auth handling, memory-only access/cache clearing, English/Persian presentation and Local authored-data preservation, static-preview/Intelligence jsdom suites and build configuration |
 | `cd frontend; npm run build` | **passed** | TypeScript build and Vite production bundle; no empty manual-chunk warning in the latest build |
 | `cd frontend; npm run build:pages; npm run check:pages` | **passed** | Explicit static demo build, `/PULSE/` asset references, expected artifact files and no high-confidence credential patterns |
-| `cd frontend; npm run test:e2e` (installed Chrome) | **8 passed** | Real-browser static preview: all seven distinct Intelligence guides, navigation/reload, no-backend boundary, keyboard/dialog controls, dark/light accessibility, responsive drawer/reflow and motion preferences |
+| `cd frontend; npm run test:e2e` (installed Chrome) | **12 passed** | All destinations in English/Persian, seven distinct Intelligence guides, bilingual introduction/links, no-backend boundary, RTL keyboard/focus, both-theme axe checks, 320–1440 px reflow, continuous pulse and light DNA |
 | `python scripts/check_migrations.py` | **passed** | Disposable SQLite upgrade/current/check/downgrade/base/re-upgrade/check plus production-mode token-gate, failure-evidence and API startup smoke |
 | `python scripts/validate_deployment.py` | **passed** | Static Compose, secret-boundary, migration-order, healthcheck, Nginx proxy and CI-file assertions |
 | `python -m pip wheel --no-deps --wheel-dir <temporary> ./backend ./cli` | **passed** | Isolated PEP 517 wheel build for both Python packages |
@@ -113,3 +113,15 @@ Frontend commit **`baec533c5eb9a86729ac64f7e45f031695c41e6e`** replaced the repe
 | Public artifact comparison | **6/6 files HTTP 200**, with SHA-256 matching the local Pages build |
 
 The live demo is [farhandev2010.github.io/PULSE/](https://farhandev2010.github.io/PULSE/). This release changes the frontend presentation and verification coverage only; it does not deploy a backend, make provider requests, or change cost/budget controls.
+
+## English/Persian, introduction and motion release — local evidence
+
+The bilingual presentation adds explicit React messages, native RTL layouts and local Vazirmatn fonts, a memory-only first-visit Pages introduction, a continuous pulse sweep and contrasting light-theme DNA artwork. See [LOCALIZATION.md](LOCALIZATION.md) for scope and data boundaries.
+
+- **52 unit tests passed across 7 files**, including translation-key/interpolation contracts, known diagnostic messages, language/direction round trips, Local access/dialogs, persisted statuses, exact authored payload preservation and explicit case-language metadata independent of the interface.
+- Both **normal Local and Pages builds passed**. The Pages checker accepted **9 expected public files**: index, CSS, two JavaScript bundles, three local WOFF2 subsets and two complete OFL license files. No environment files, source maps or credential-pattern findings were present.
+- **12 real Chrome/Playwright tests passed locally**: all English/Persian destinations and controls, seven distinct Intelligence guides, bilingual maker links/entry/reopening/reload, RTL search/tab/drawer focus, both-theme axe WCAG A/AA checks, 320–1440 px Persian reflow, continuous animation sampling, light/mobile DNA, pause and reduced motion. Pages request/storage assertions remained empty.
+- An additional **Local-target Chrome smoke** intercepted every API response with isolated test fixtures. Seven core destinations passed both-theme axe checks and 320/390/768/1440 px reflow. Persian provider/model forms and suite authoring preserved exact submitted names/prompts and the independent default English case language. This was not a running backend or a live-provider test; fixture records are not shipped.
+- Production dependency audit: **0 vulnerabilities**. Local Markdown links resolved. The original two developer database files and encryption-key file retained their previously recorded hashes.
+
+These are local checks, not publication evidence. The public Pages site remains frontend-only; no backend deployment, provider calls, saved visitor data or spending-control changes are part of this release.

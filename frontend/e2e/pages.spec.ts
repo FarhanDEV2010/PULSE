@@ -20,6 +20,7 @@ test('Pages assets, navigation, reload, and no-backend boundary', async ({ page,
   page.on('response', response => { if (response.status() >= 400) failedResponses.push(response.url()); });
   page.on('requestfailed', request => failedRequests.push(request.url()));
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   await expect(page.getByRole('note', { name: 'Demo limitations' })).toContainText('Backend is not deployed');
   await expect(page.getByRole('button', { name: 'Workspace access', exact: true })).toHaveCount(0);
@@ -38,6 +39,8 @@ test('Pages assets, navigation, reload, and no-backend boundary', async ({ page,
   await expect(page.getByRole('button', { name: 'Run experiment', exact: true })).toBeDisabled();
   // Views use in-memory navigation, not history paths that would 404 on Pages.
   await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Meet PULSE. Meet the maker.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -58,6 +61,7 @@ test('Navigation search, dialogs, and measurement dimensions work without sendin
   const unexpected: string[] = [];
   page.on('request', request => { if (!request.url().startsWith(baseURL!) || request.url().includes('/api/')) unexpected.push(request.url()); });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   const search = page.getByRole('button', { name: 'Search navigation' });
   await search.click();
   const dialog = page.getByRole('dialog', { name: 'Jump to a surface' });
@@ -102,6 +106,7 @@ test('Dark and light surfaces pass automated accessibility checks', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
@@ -123,6 +128,7 @@ test('Responsive navigation traps focus, restores it, and recovers after a deskt
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   await expectNoOverflow(page);
   const open = page.getByRole('button', { name: 'Open navigation' });
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation', includeHidden: true });
@@ -153,6 +159,7 @@ test('Responsive navigation traps focus, restores it, and recovers after a deskt
 
 test('Motion can be paused and is disabled by the system reduced-motion preference', async ({ page }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Explore PULSE', exact: true }).click();
   const orbit = page.locator('.orbit-one');
   await expect(orbit).toHaveCSS('animation-play-state', 'running');
   await page.getByRole('button', { name: 'Pause animations' }).click();

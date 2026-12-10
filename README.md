@@ -41,7 +41,7 @@ Open the `/PULSE/` path on the preview server. The Pages build ignores `.env` fi
 
 ## Observatory interface
 
-The frontend uses a shared observatory shell for both build targets: a local variable font, layered dark/light palettes, a procedural signal illustration, keyboard navigation search (`Ctrl/Cmd+K`), and responsive page layouts. Decorative motion can be paused from the toolbar and is disabled by the system's reduced-motion setting. The signal sculpture and workflow diagrams are explicitly conceptual, never model performance data. Pages has its own honest preview content; the normal workspace keeps its API-connected provider, model, benchmark, history and DNA controls.
+The frontend uses a shared observatory shell for both build targets: locally bundled Manrope and Vazirmatn variable fonts, layered dark/light palettes, a procedural signal illustration, keyboard navigation search (`Ctrl/Cmd+K`), and responsive page layouts. English and Persian switch in one click, including translated forms, accessible names, bilingual search and native RTL layouts. Decorative motion can be paused from the toolbar and is disabled by the system's reduced-motion setting. The signal sculpture and workflow diagrams are explicitly conceptual, never model performance data. Pages opens with a dismissible bilingual project/maker introduction; Local keeps its direct workspace entry. Language, appearance, motion and introduction visibility stay in memory, not browser storage. Pages has its own honest preview content; the normal workspace keeps its API-connected provider, model, benchmark, history and DNA controls. See [localization and presentation boundaries](docs/LOCALIZATION.md).
 
 ## Run locally
 

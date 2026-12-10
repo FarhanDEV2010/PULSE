@@ -9,7 +9,7 @@ This inventory distinguishes implemented API behavior from browser availability.
 | Health | `GET /health` (API-prefixed or root), `GET /overview` | Overview, CLI `health`/`overview`; overview alert list remains empty |
 | Providers | `GET/POST /providers`, `POST /providers/{id}/test`, `POST /providers/{id}/models/refresh` | Add/list/test in UI; refresh returns identifiers, does not register them automatically |
 | Models | `GET/POST /models`, `GET /models/{id}/dna` | Registry and DNA UI, CLI list; capabilities/prices must be explicitly supplied |
-| Suites | `GET/POST /benchmarks`, `GET /benchmarks/{id}` | UI creates a suite with one initial English-labeled case; API/CLI accept multi-case/language-rich content |
+| Suites | `GET/POST /benchmarks`, `GET /benchmarks/{id}` | UI creates a suite with one initial case and explicit English/Persian language metadata (default English); API/CLI accept multi-case/language-rich content |
 | Experiments | `POST /experiments`, `GET /experiments`, `GET /experiments/{id}`, `POST /experiments/{id}/cancel` | UI launch/repetitions/history/latency-status summary; CLI list/detail; cancellation and advanced request settings API-only |
 | Conditions | `request_parameters`, `stream`, `prompt_variations` in experiment creation | API allows bounded `temperature`, `top_p`, `max_tokens`, `seed`; no UI editors yet |
 | Exports | `GET /models/{id}/export?format=json\|csv`, `GET /experiments/{id}/report.pdf` | CLI JSON/CSV; no UI download controls; PDF is a minimal summary |
